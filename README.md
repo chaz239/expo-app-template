@@ -182,10 +182,11 @@ in-app purchases. Work through [`STORE-READINESS.md`](./STORE-READINESS.md) befo
   an event is marked exported unless the owner opts in to keeping them.
 - Gemini receives the card photo plus the hole count, par and roster names as reading hints. Check
   Google's current data terms for the API tier you use before launch.
-- Deleting an account deletes the clubs that user created, with every course, player, event and
-  score in them (database cascades). Card photos already in storage are **not** removed by that
-  cascade, because Supabase blocks SQL deletes from storage. Clean them up with a scheduled job or
-  the Storage API if you need deletion to be complete.
+- Deleting an account goes through the `delete-account` edge function. It checks the caller's
+  session, removes every card photo stored under the clubs that user created (Storage API, paged,
+  so nothing is left behind), then deletes the auth user. The database removes those clubs with
+  every course, player, event and score in them. Clubs the user only joined keep their cards, with
+  the user's name taken off them.
 
 ## Project layout
 

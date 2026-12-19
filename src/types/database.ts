@@ -234,6 +234,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      billing_settings: {
+        Row: {
+          enforce_event_limit: boolean;
+          free_events: number;
+          id: boolean;
+        };
+        Insert: {
+          enforce_event_limit?: boolean;
+          free_events?: number;
+          id?: boolean;
+        };
+        Update: {
+          enforce_event_limit?: boolean;
+          free_events?: number;
+          id?: boolean;
+        };
+        Relationships: [];
+      };
+      subscriber_entitlements: {
+        Row: {
+          active: boolean;
+          entitlement: string;
+          expires_at: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          active?: boolean;
+          entitlement: string;
+          expires_at?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          active?: boolean;
+          entitlement?: string;
+          expires_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       scan_usage: {
         Row: {
           day: string;
@@ -269,6 +311,7 @@ export type Database = {
           organization_id: string;
           raw_extraction: Json | null;
           read_ms: number | null;
+          source_hash: string | null;
           status: string;
         };
         Insert: {
@@ -287,6 +330,7 @@ export type Database = {
           organization_id: string;
           raw_extraction?: Json | null;
           read_ms?: number | null;
+          source_hash?: string | null;
           status?: string;
         };
         Update: {
@@ -305,6 +349,7 @@ export type Database = {
           organization_id?: string;
           raw_extraction?: Json | null;
           read_ms?: number | null;
+          source_hash?: string | null;
           status?: string;
         };
         Relationships: [];
@@ -373,12 +418,20 @@ export type Database = {
         Args: { org_name: string; org_kind: string; software: string };
         Returns: string;
       };
-      delete_current_user: {
-        Args: Record<PropertyKey, never>;
-        Returns: undefined;
+      event_is_open: {
+        Args: { event: string };
+        Returns: boolean;
       };
       join_organization: {
         Args: { code: string };
+        Returns: string;
+      };
+      organization_is_entitled: {
+        Args: { org: string };
+        Returns: boolean;
+      };
+      rotate_invite_code: {
+        Args: { org: string };
         Returns: string;
       };
       save_card_review: {

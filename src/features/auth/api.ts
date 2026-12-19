@@ -123,9 +123,10 @@ export async function deleteAccount(): Promise<void> {
   if (!hasSupabase) {
     return;
   }
-  const { error } = await supabase.rpc('delete_current_user');
-  if (error) {
-    throw error;
+  const result = await supabase.functions.invoke('delete-account', { body: {} });
+  const failure: unknown = result.error;
+  if (failure) {
+    throw failure instanceof Error ? failure : new Error('account deletion failed');
   }
   await supabase.auth.signOut({ scope: 'local' });
   await clearLocalUserState();

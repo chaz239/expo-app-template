@@ -29,6 +29,22 @@ bunx supabase functions deploy read-scorecard
 
 Tests: `DENO_NO_PACKAGE_JSON=1 deno test supabase/functions`.
 
+## delete-account
+
+Called by Settings, Delete account. It verifies the caller's JWT, lists and removes every object in
+the `scorecards` bucket under each club the caller created (walking nested folders a page of 100 at
+a time), then deletes the auth user with the service role. A `before delete` trigger on
+`auth.users` removes those clubs, and the database cascades take courses, players, events, cards
+and scores with them. The old `delete_current_user` RPC is revoked so photos cannot be orphaned by
+calling it directly.
+
+```bash
+bunx supabase functions deploy delete-account
+```
+
+The function uses the `SUPABASE_SERVICE_ROLE_KEY` that Supabase injects into every function; it
+never reaches the app.
+
 ## secure-call
 
 `secure-call` is the reference pattern for anything the app must not do from the client: hold a paid

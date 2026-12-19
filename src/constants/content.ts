@@ -1,298 +1,146 @@
 import type { IconName } from '@/components/ui/icon';
-import type {
-  DiscoverySource,
-  Gender,
-  Obstacle,
-  QuitGoal,
-  UsageLevel,
-} from '@/features/onboarding/types';
+import type { OrganizationKind, ScorecardStatus, ScoringSoftware } from '@/features/scoring/types';
+import type { IssueKind } from '@/features/scoring/validation';
 
-import { brand, formatMoney } from './brand';
+import { brand } from './brand';
 
-const cap = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
+type Option<T extends string> = { id: T; label: string; caption?: string; symbol: IconName };
 
-const calibrationSubtitle = 'This will be used to calibrate your\ncustom plan.';
+export type CardVolume = 'few' | 'some' | 'many' | 'lots';
+
+const plural = (count: number, one: string, many: string): string =>
+  `${count} ${count === 1 ? one : many}`;
 
 export const content = {
   common: {
     continue: 'Continue',
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    done: 'Done',
+    retry: 'Try again',
+    back: 'Back',
+    close: 'Close',
+    edit: 'Edit',
+    loading: 'Loading…',
+    genericErrorTitle: 'Something went wrong',
+    genericErrorBody: 'Check your connection and try again.',
+    demoBadge: 'Demo mode',
+    demoBody:
+      'Nothing is sent anywhere. Photos are kept on this phone and scores are sample data. Connect Supabase and Gemini to read real cards.',
   },
 
   welcome: {
     tagline: brand.tagline,
     getStarted: 'Get Started',
-    signInPrompt: 'Already have an account? ',
+    signInPrompt: 'Already set up? ',
     signInAction: 'Sign In',
-    mock: {
-      wordmark: brand.wordmark,
-      streakLabel: 'YOUR STREAK',
-      streakValue: '12',
-      streakCaption: `days ${brand.freeLabel}`,
-      savedValue: formatMoney(48),
-      savedCaption: 'saved',
-      avoidedValue: '84',
-      avoidedCaption: `${brand.unitPlural} avoided`,
-      milestoneTitle: 'Next milestone',
-      milestoneSub: '2 weeks · tomorrow',
-    },
+    steps: [
+      { symbol: 'camera.fill', label: 'Snap the signed cards' },
+      { symbol: 'checkmark.seal.fill', label: 'Confirm what was read' },
+      { symbol: 'square.and.arrow.up.fill', label: 'Export results' },
+    ] satisfies { symbol: IconName; label: string }[],
   },
 
-  gender: {
-    title: 'Choose your Gender',
-    subtitle: calibrationSubtitle,
+  organizationKind: {
+    title: 'Who are you\nscoring for?',
+    subtitle: 'We set up results and exports to match.',
     options: [
-      { id: 'male', label: 'Male' },
-      { id: 'female', label: 'Female' },
-      { id: 'other', label: 'Other' },
-    ] satisfies { id: Gender; label: string }[],
-  },
-
-  usage: {
-    title: `How many ${brand.unitPlural}\ndo you use per day?`,
-    subtitle: calibrationSubtitle,
-    options: [
-      { id: 'light', label: '1-5', caption: 'Now and then', dots: 1 },
-      { id: 'regular', label: '6-10', caption: 'Regular part of my day', dots: 3 },
-      { id: 'heavy', label: '11+', caption: 'Heavy daily use', dots: 6 },
-    ] satisfies { id: UsageLevel; label: string; caption: string; dots: number }[],
-  },
-
-  source: {
-    title: 'Where did you hear about us?',
-    options: [
-      { id: 'instagram', label: 'Instagram' },
-      { id: 'tiktok', label: 'TikTok' },
-      { id: 'tv', label: 'TV' },
-      { id: 'friends', label: 'Friend or family' },
-      { id: 'facebook', label: 'Facebook' },
-      { id: 'youtube', label: 'Youtube' },
-      { id: 'google', label: 'Google' },
-    ] satisfies { id: DiscoverySource; label: string }[],
-  },
-
-  triedBefore: {
-    title: `Have you tried quitting ${brand.substance} before?`,
-    no: 'No',
-    yes: 'Yes',
-  },
-
-  resultsGraph: {
-    title: `${brand.appName} creates long-term results`,
-    cardTitle: `Your ${brand.substanceScientific} intake`,
-    brandText: brand.wordmark,
-    pillLabel: cap(brand.substanceScientific),
-    curveLabel: 'Cold turkey',
-    axisStart: 'Month 1',
-    axisEnd: 'Month 6',
-    footnote: `80% of ${brand.appName} users stay ${brand.freeLabel} even 6 months later`,
-  },
-
-  habits: {
-    title: `Your ${brand.substance} habits`,
-    subtitle: 'This will be used to calibrate your custom plan.',
-    typePouches: cap(brand.unitPlural),
-    typeLoose: 'Loose',
-    headerYears: 'Years of use',
-    headerPerDay: 'Per day',
-    yearSingular: 'year',
-    yearPlural: 'years',
-  },
-
-  birthdate: {
-    title: 'When were you born?',
-    subtitle: calibrationSubtitle,
-    columnMonth: 'Month',
-    columnDay: 'Day',
-    columnYear: 'Year',
-    monthNames: [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ],
-  },
-
-  goal: {
-    title: 'What is your goal?',
-    subtitle: 'This helps us generate your personalized quit plan.',
-    options: [
-      { id: 'quitCompletely', label: 'Quit completely' },
-      { id: 'cutBack', label: 'Cut back gradually' },
-      { id: 'stayFree', label: `Stay ${brand.substanceScientific}-free` },
-    ] satisfies { id: QuitGoal; label: string }[],
-  },
-
-  weeklySpend: {
-    title: `How much do you spend on ${brand.substance} per week?`,
-    label: 'Weekly spend',
-  },
-
-  realisticTarget: {
-    headline: 'Quitting in 90 days is a realistic target. It’s not hard at all!',
-    headlineHighlight: '90 days',
-    caption: `90% of users say cravings fade noticeably after the first week with ${brand.appName}.`,
-  },
-
-  pace: {
-    title: 'How fast do you want to quit?',
-    sectionLabel: `Reduce ${brand.unitPlural} per week`,
-    recommended: 'Recommended',
-  },
-
-  comparison: {
-    title: `Quit twice as fast with ${brand.appName} vs on your own`,
-    columnLeft: `Without\n${brand.appName}`,
-    columnRight: `With\n${brand.appName}`,
-    badgeLabel: '20%',
-    barLabel: '2X',
-    captionDark: `${brand.appName} makes it easy and holds`,
-    captionLight: 'you accountable.',
-  },
-
-  obstacles: {
-    title: 'What’s stopping you from quitting?',
-    options: [
-      { id: 'consistency', label: 'Lack of consistency', symbol: 'chart.bar.fill' },
-      { id: 'cravings', label: 'Stress and cravings', symbol: 'bolt.fill' },
-      { id: 'support', label: 'Lack of support', symbol: 'medal.fill' },
-      { id: 'schedule', label: 'Busy schedule', symbol: 'calendar' },
-      { id: 'socialPressure', label: 'Social pressure', symbol: 'person.2.fill' },
-    ] satisfies { id: Obstacle; label: string; symbol: IconName }[],
-  },
-
-  potentialGraph: {
-    title: 'You have great potential to crush your goal',
-    cardTitle: 'Your freedom progress',
-    axisLabels: ['3 Days', '7 Days', '30 Days'],
-    footnote: `Based on ${brand.appName} historical data, the first days feel slow, but after 7 days you speed toward your goal quickly!`,
-  },
-
-  trustPrivacy: {
-    title: 'Thank you for\ntrusting us',
-    subtitle: `Now let’s personalize ${brand.appName} for you…`,
-    cardTitle: 'Your privacy and security matter to us.',
-    cardCaption: 'We promise to always keep your\npersonal information private and secure.',
-  },
-
-  appleHealth: {
-    title: 'Connect to\nApple Health',
-    subtitle: `Sync your daily activity between ${brand.appName} and the Health app to have the most thorough data.`,
-    labelWalking: 'Walking',
-    labelRunning: 'Running',
-    labelHeartRate: 'Heart Rate',
-    labelSleep: 'Sleep',
-    skip: 'Not now',
-  },
-
-  savingsPreview: {
-    title: 'See the money you save every day?',
-    savedLabel: 'Saved so far',
-    amount: formatMoney(45),
-    icon: brand.currency.icon,
-    todayLabel: 'Today',
-    todayValue: `+${formatMoney(4.5)}`,
-  },
-
-  rollover: {
-    title: `Roll over unused ${brand.unitPlural} to the next day?`,
-    pillPrefix: 'Roll over up to ',
-    pillHighlight: `2 ${brand.unitPlural}`,
-    dayYesterday: 'Yesterday',
-    dayToday: 'Today',
-    badgeLabel: 'Left',
-  },
-
-  rating: {
-    title: 'Give us a rating',
-    laurelScore: '4.8',
-    laurelCaption: '1K+ App Ratings',
-    madeFor: `${brand.appName} was made for\npeople like you`,
-    usersCount: `10K+ ${brand.appName} Users`,
-    testimonialName: 'Jonas K.',
-    testimonialQuote: `Two weeks in and I barely think about ${brand.substance} anymore. The daily plan kept me honest the whole way.`,
-  },
-
-  notifications: {
-    title: 'Reach your goals with\nnotifications',
-    caption: 'Only the updates you pick. No spam, no daily noise.',
-    previews: {
-      first: {
-        title: 'You’re all set',
-        body: `Your ${brand.appName} plan is ready whenever you are.`,
-        time: 'now',
+      {
+        id: 'club',
+        label: 'A golf club',
+        caption: 'Member events and club competitions',
+        symbol: 'flag.fill',
       },
-      second: {
-        title: 'Your trial ends soon',
-        body: 'Cancel in two taps if it’s not for you.',
-        time: '9:41',
+      { id: 'league', label: 'A league', caption: 'Weekly league nights', symbol: 'calendar' },
+      {
+        id: 'outing',
+        label: 'An outing or charity event',
+        caption: 'One-off scrambles and tournaments',
+        symbol: 'person.3.fill',
       },
-      third: {
-        title: 'Your week in review',
-        body: 'You hit 5 of 7 goals this week. Nice work.',
-        time: 'Mon',
+    ] satisfies Option<OrganizationKind>[],
+  },
+
+  software: {
+    title: 'Where do scores\ngo today?',
+    subtitle: 'Pick the system someone types cards into now.',
+    options: [
+      { id: 'golf-genius', label: 'Golf Genius', symbol: 'trophy.fill' },
+      { id: 'bluegolf', label: 'BlueGolf', symbol: 'globe' },
+      { id: 'golf-league-tracker', label: 'Golf League Tracker', symbol: 'list.number' },
+      { id: 'spreadsheet', label: 'A spreadsheet', symbol: 'tablecells' },
+      { id: 'other', label: 'Something else or paper', symbol: 'doc.text' },
+    ] satisfies Option<ScoringSoftware>[],
+  },
+
+  volume: {
+    title: 'How many cards\nafter a busy event?',
+    subtitle: 'One card usually holds a whole group.',
+    options: [
+      { id: 'few', label: 'Under 10', symbol: 'rectangle.stack' },
+      { id: 'some', label: '10 to 25', symbol: 'rectangle.stack.fill' },
+      { id: 'many', label: '25 to 50', symbol: 'square.stack.3d.up' },
+      { id: 'lots', label: 'More than 50', symbol: 'square.stack.3d.up.fill' },
+    ] satisfies Option<CardVolume>[],
+  },
+
+  howItWorks: {
+    title: 'No more typing\ncards in',
+    subtitle: 'You stay in charge of every score.',
+    steps: [
+      {
+        symbol: 'camera.viewfinder',
+        title: 'Photograph the stack',
+        body: 'Snap each signed card, or pick photos players texted you.',
       },
-    },
-    dismiss: 'Don’t Allow',
-    allow: 'Allow',
+      {
+        symbol: 'eye.fill',
+        title: 'Check the unsure boxes',
+        body: 'Every card sits beside what was read. Smudged digits and totals that do not add up are flagged.',
+      },
+      {
+        symbol: 'square.and.arrow.up.fill',
+        title: 'Export and post',
+        body: 'Hole by hole CSV, an Enter Scores sheet and a handicap posting sheet, the same night.',
+      },
+    ] satisfies { symbol: IconName; title: string; body: string }[],
+    cta: 'Sounds good',
+  },
+
+  signIn: {
+    title: 'Save your club',
+    subtitle: 'Sign in so your staff can share events and every card is backed up.',
+    google: 'Sign in with Google',
+    error: 'Sign-in failed. Please try again.',
+    legalPrefix: 'By continuing, you agree to our',
+    legalTerms: 'Terms',
+    legalAnd: 'and',
+    legalPrivacy: 'Privacy Policy',
+  },
+
+  clubSetup: {
+    title: 'Name your club\nor league',
+    subtitle: 'This is how it shows up for your staff.',
+    nameLabel: 'Club or league name',
+    namePlaceholder: 'Maple Moor Tuesday League',
+    create: 'Create',
+    joinPrompt: 'Joining a club someone already set up? ',
+    joinAction: 'Use an invite code',
+    joinTitle: 'Join with an\ninvite code',
+    joinSubtitle: 'Ask the person who set it up. It is in their Settings.',
+    codeLabel: 'Invite code',
+    codePlaceholder: 'A1B2C3D4E5',
+    join: 'Join',
+    createInstead: 'Set up a new club instead',
+    inviteNotFound: 'That code did not match a club. Check it and try again.',
+    failed: 'We could not save that. Check your connection and try again.',
+    demoJoin: 'Invite codes need a connected backend, so in demo mode create a club instead.',
   },
 
   trialReminder: {
     notificationTitle: `Your ${brand.appName} trial ends soon`,
-    notificationBody: 'Keep your access, or cancel in two taps.',
-  },
-
-  referral: {
-    title: 'Enter referral code (optional)',
-    subtitle: 'You can skip this step',
-    placeholder: 'Referral Code',
-    submit: 'Submit',
-  },
-
-  allDone: {
-    doneLabel: 'All done!',
-    title: 'Time to generate\nyour custom plan!',
-  },
-
-  generating: {
-    headline: 'We’re setting\neverything up for you',
-    caption: `Customizing your quit plan...`,
-    cardTitle: 'Daily recommendation for',
-    bullets: ['Daily limit', 'Craving support', 'Money saved', 'Health score'],
-  },
-
-  planReady: {
-    headline: 'Congratulations\nyour custom plan is ready!',
-    subhead: `You should be ${brand.freeLabel} by:`,
-    goalPrefix: `${cap(brand.freeLabel)} by`,
-    cardTitle: 'Daily recommendation',
-    cardSubtitle: 'You can edit this anytime',
-    metricDailyLimitLabel: 'Daily limit',
-    metricDailyLimitUnit: brand.unitPlural,
-    metricMoneySavedLabel: 'Money saved',
-    metricCravingLabel: 'Craving level',
-    metricCravingValue: 'Low',
-    metricHealthLabel: 'Health score',
-    metricHealthValue: '7/10',
-    cta: 'Let’s get started!',
-  },
-
-  signIn: {
-    title: 'Save your progress',
-    subtitle: 'Sign in to sync your plan across your devices.',
-    google: 'Sign in with Google',
-    error: 'Something went wrong. Please try again.',
-    legalPrefix: 'By continuing you agree to our',
-    legalTerms: 'Terms',
-    legalAnd: 'and',
-    legalPrivacy: 'Privacy Policy',
+    notificationBody: 'Keep reading cards, or cancel in two taps.',
   },
 
   paywall: {
@@ -303,12 +151,12 @@ export const content = {
     priceError: 'We couldn’t load pricing. Check your connection.',
     priceRetry: 'Try again',
     restore: 'Restore',
-    headline: `Unlock ${brand.appName} to reach your goals faster.`,
+    headline: `Keep every event on ${brand.proName}.`,
     timeline: [
       {
         icon: 'lock.open.fill',
-        title: 'Today: Full access',
-        body: `Everything in ${brand.proName} unlocks right away. Nothing due today.`,
+        title: 'Today: Unlimited events',
+        body: 'Read every card, every week. Nothing due today.',
       },
       {
         icon: 'bell.badge.fill',
@@ -321,7 +169,7 @@ export const content = {
         body: 'Your subscription starts. Cancel anytime before.',
       },
     ],
-    planYearly: 'Yearly',
+    planYearly: 'Season',
     planMonthly: 'Monthly',
     perYear: '/year',
     perMonth: '/month',
@@ -343,7 +191,7 @@ export const content = {
     offer: {
       title: 'One last offer,\nthen we’ll stop asking',
       discountBadge: (percent: number) => `${percent}% OFF`,
-      note: `This is the lowest price we can put on a full year of ${brand.proName}, and it is yours if you want it.`,
+      note: `This is the lowest price we can put on a full season of ${brand.proName}, and it is yours if you want it.`,
       signature: `The ${brand.appName} team`,
       wasPrice: (price: string) => `was ${price}`,
       cta: 'Continue',
@@ -354,66 +202,272 @@ export const content = {
       title: 'What’s holding\nyou back?',
       subtitle: 'One tap, and it helps us more than you think.',
       price: 'It’s too expensive',
-      unsure: 'Not sure it’s for me',
+      unsure: 'Not sure it reads our cards',
       browsing: 'Just looking around',
       reassureTitle: 'It’s free to try',
       later: 'Maybe later',
     },
     mock: {
       wordmark: brand.wordmark,
-      daysValue: '12',
-      daysLabel: `Days ${brand.freeLabel}`,
-      unitsValue: '4',
-      unitsLabel: `${cap(brand.unitPlural)} left`,
-      savedValue: formatMoney(45),
+      heroValue: '14',
+      heroLabel: 'Cards read tonight',
+      playersValue: '56',
+      playersLabel: 'Players',
+      typedValue: '0',
+      typedLabel: 'Typed',
+      savedValue: '41m',
       savedLabel: 'Saved',
-      healthValue: '92%',
-      healthLabel: 'Health',
-      recent: 'Recent check-ins',
-      checkinTitle: 'Craving resisted at work',
-      checkinTime: '14:10',
-      checkinStat: '3 cravings resisted',
+      recent: 'Tonight',
+      eventTitle: 'Tuesday Twilight #4',
+      eventTime: '9:42 PM',
+      eventStat: '14 cards confirmed',
     },
   },
 
-  home: {
-    tabTitle: 'Home',
-    wordmark: brand.wordmark,
-    heroValue: '12',
-    heroLabel: `Days ${brand.freeLabel}`,
-    heroSub: 'You are building a strong streak.',
-    statAvoidedLabel: 'Avoided',
-    statAvoidedValue: '84',
-    statSavedLabel: 'Saved',
-    statSavedValue: formatMoney(45),
-    statHealthLabel: 'Health',
-    statHealthValue: '92%',
-    sectionTitle: 'Recent check-ins',
-    checkinCravingTitle: 'Craving resisted at work',
-    checkinCravingTime: '14:10',
-    checkinCravingDetail: '3 cravings resisted',
-    checkinWalkTitle: `Walked instead of a ${brand.unit}`,
-    checkinWalkTime: '08:32',
-    checkinWalkDetail: '20 min of activity',
-    cta: 'Log a check-in',
+  tabs: {
+    events: 'Events',
+    players: 'Players',
+    courses: 'Courses',
+    settings: 'Settings',
+  },
+
+  events: {
+    title: 'Events',
+    newEvent: 'New event',
+    emptyTitle: 'No events yet',
+    emptyBody: 'Create an event, then photograph the signed cards when play is done.',
+    needCourseTitle: 'Add your course first',
+    needCourseBody: 'Events are scored against a course: par, stroke index and the tee’s rating.',
+    addCourse: 'Add a course',
+    finalized: 'Exported',
+    open: 'Open',
+    cardCount: (count: number) => plural(count, 'card', 'cards'),
+    toReview: (count: number) => `${count} to review`,
+  },
+
+  newEvent: {
+    title: 'New event',
+    nameLabel: 'Event name',
+    namePlaceholder: 'Tuesday Twilight, week 4',
+    dateLabel: 'Date played',
+    datePlaceholder: 'YYYY-MM-DD',
+    dateInvalid: 'Use the format YYYY-MM-DD.',
+    courseLabel: 'Course and tee',
+    create: 'Create event',
+  },
+
+  event: {
+    scan: 'Photograph cards',
+    import: 'Choose photos',
+    results: 'Results and export',
+    cardsTitle: 'Cards',
+    emptyTitle: 'No cards yet',
+    emptyBody: 'Lay each signed card flat, fill the frame and keep your shadow off it.',
+    card: (index: number) => `Card ${index}`,
+    players: (count: number) => plural(count, 'player', 'players'),
+    status: {
+      uploaded: 'Waiting to read',
+      reading: 'Reading…',
+      needs_review: 'Review',
+      confirmed: 'Confirmed',
+      failed: 'Could not read',
+    } satisfies Record<ScorecardStatus, string>,
+    retryRead: 'Read again',
+    deleteCard: 'Delete card',
+    deleteCardTitle: 'Delete this card?',
+    deleteCardBody: 'Its scores and photo are removed from the event.',
+    deleteEvent: 'Delete event',
+    deleteEventTitle: 'Delete this event?',
+    deleteEventBody: 'Every card, score and photo in it is removed. This cannot be undone.',
+    reopen: 'Reopen event',
+    queue: (count: number) => `${plural(count, 'photo', 'photos')} uploading`,
+    uploadFailed: (count: number) =>
+      `${plural(count, 'photo', 'photos')} could not be added. Check your connection and add ${count === 1 ? 'it' : 'them'} again.`,
+    dismiss: 'Dismiss',
+    limitReached: 'Today’s reading limit is used up. Try again tomorrow or contact support.',
+    finalizedNote: 'This event is exported. Reopen it to add or change cards.',
+    flagged: (count: number) => plural(count, 'box to check', 'boxes to check'),
+    attestMissing: 'Signatures not found',
+  },
+
+  capture: {
+    title: 'Photograph cards',
+    hint: 'Fill the frame with one card',
+    taken: (count: number) => `${count} taken`,
+    done: 'Done',
+    permissionTitle: 'Camera access needed',
+    permissionBody: 'We only use the camera to photograph the scorecards you hand it.',
+    permissionAllow: 'Allow camera',
+    permissionSettings: 'Open Settings',
+    shutter: 'Take photo',
+    torchOn: 'Turn light on',
+    torchOff: 'Turn light off',
+  },
+
+  review: {
+    title: 'Review card',
+    photoMissing: 'The photo was removed after export.',
+    photoLoading: 'Loading photo…',
+    readAs: 'Read as',
+    player: 'Player',
+    pickPlayer: 'Match to roster',
+    addToRoster: (name: string) => `Add “${name}” to roster`,
+    unmatched: 'Not on the roster',
+    out: 'Out',
+    in: 'In',
+    total: 'Total',
+    written: (value: number) => `card says ${value}`,
+    addRow: 'Add a player row',
+    removeRow: 'Remove row',
+    confirm: 'Confirm card',
+    saveDraft: 'Save for later',
+    blocking: 'Fill every hole and name before confirming.',
+    allClear: 'Everything adds up.',
+    holeLabel: (hole: number) => `Hole ${hole}`,
+    scoreA11y: (name: string, hole: number, score: string) =>
+      `${name}, hole ${hole}, ${score.length > 0 ? score : 'empty'}`,
+    reading: 'Reading this card…',
+    failed: 'This card could not be read.',
+    newPlayerName: 'Player name',
+    unsavedTitle: 'Leave without saving?',
+    unsavedBody: 'Your corrections on this card will be lost.',
+    unsavedLeave: 'Leave',
+    unsavedStay: 'Keep editing',
+    roster: 'Roster',
+    noRoster: 'No players on the roster yet.',
+  },
+
+  issues: {
+    'missing-score': 'Missing score',
+    'low-confidence': 'Unsure digit',
+    'implausible-score': 'Score looks wrong',
+    'out-mismatch': 'Front nine does not match the card',
+    'in-mismatch': 'Back nine does not match the card',
+    'total-mismatch': 'Total does not match the card',
+    'missing-name': 'Name missing',
+    'unmatched-player': 'Not matched to a player',
+  } satisfies Record<IssueKind, string>,
+
+  results: {
+    title: 'Results',
+    gross: 'Gross',
+    net: 'Net',
+    pending: (count: number) => `${plural(count, 'card', 'cards')} still need review.`,
+    emptyTitle: 'No confirmed cards yet',
+    emptyBody: 'Results appear as soon as you confirm a card.',
+    exportTitle: 'Export',
+    formats: {
+      'hole-by-hole': {
+        title: 'Hole by hole CSV',
+        body: 'One row per player. Opens in Excel and imports into league tools that take a CSV.',
+        symbol: 'tablecells',
+      },
+      'enter-scores': {
+        title: 'Enter Scores sheet',
+        body: 'Card by card, in the order players are grouped, for keying into Golf Genius or BlueGolf.',
+        symbol: 'list.number',
+      },
+      'handicap-posting': {
+        title: 'Handicap posting sheet',
+        body: 'GHIN number, adjusted gross score and score differential for each player.',
+        symbol: 'figure.golf',
+      },
+    } satisfies Record<string, { title: string; body: string; symbol: IconName }>,
+    finalize: 'Mark event exported',
+    finalizeTitle: 'Mark this event exported?',
+    finalizeBodyDelete:
+      'Card photos will be deleted from storage. Scores stay. You can change this in Settings.',
+    finalizeBodyKeep: 'Card photos are kept because your club keeps them. Scores stay.',
+    finalizeAction: 'Mark exported',
+    postingNote:
+      'Post scores the same day. Players without a handicap index are capped at par plus 5 per hole.',
+    shareFailed: 'Sharing is not available on this device.',
+    courseHandicap: (value: number) => `CH ${value}`,
+  },
+
+  courses: {
+    title: 'Courses',
+    add: 'Add course',
+    emptyTitle: 'No courses yet',
+    emptyBody: 'Add the course and tee you play from. The rating and slope are on the scorecard.',
+    summary: (holes: number, par: number) => `${holes} holes · par ${par}`,
+    rating: (rating: number, slope: number) => `${rating.toFixed(1)} / ${slope}`,
+    noRating: 'No rating',
+  },
+
+  courseEditor: {
+    newTitle: 'New course',
+    editTitle: 'Edit course',
+    name: 'Course name',
+    namePlaceholder: 'Maple Moor',
+    tee: 'Tee',
+    teePlaceholder: 'White',
+    holes: 'Holes',
+    rating: 'Course rating',
+    ratingPlaceholder: '71.3',
+    slope: 'Slope',
+    slopePlaceholder: '128',
+    ratingHelp:
+      'Needed for net scores and handicap posting. Use the 9-hole rating for 9-hole courses.',
+    par: 'Par',
+    strokeIndex: 'Stroke index',
+    hole: (hole: number) => `${hole}`,
+    invalidStrokeIndex: 'Stroke index must use each number from 1 once.',
+    invalidRating: 'Slope must be 55 to 155 and the rating a number like 71.3.',
+    deleteTitle: 'Delete this course?',
+    deleteBody: 'Events that used it keep their scores.',
+    inUse: 'An event uses this course, so it cannot be deleted.',
+  },
+
+  players: {
+    title: 'Players',
+    add: 'Add player',
+    searchPlaceholder: 'Search players',
+    emptyTitle: 'No players yet',
+    emptyBody: 'Add players here, or add them from a card while you review it.',
+    index: (value: number) => `HI ${value.toFixed(1)}`,
+    noIndex: 'No index',
+  },
+
+  playerEditor: {
+    newTitle: 'New player',
+    editTitle: 'Edit player',
+    name: 'Name',
+    namePlaceholder: 'Pat Kim',
+    ghin: 'GHIN number',
+    ghinPlaceholder: 'Optional',
+    index: 'Handicap index',
+    indexPlaceholder: 'Optional, like 12.4',
+    invalidGhin: 'A GHIN number is 5 to 10 digits.',
+    invalidIndex: 'A handicap index is between -10 and 54.',
+    deleteTitle: 'Remove this player?',
+    deleteBody: 'Cards they played stay, without the link to this player.',
   },
 
   settings: {
     title: 'Settings',
     version: `${brand.appName} · v${brand.version}`,
+    sectionClub: 'Club',
     sectionAccount: 'Account',
     sectionSubscription: 'Subscription',
     sectionPreferences: 'Preferences',
     sectionAbout: 'About',
+    clubName: 'Name',
+    clubRole: 'Your role',
+    roleOwner: 'Owner',
+    roleStaff: 'Staff',
+    inviteCode: 'Invite staff',
+    inviteMessage: (club: string, code: string) =>
+      `Join ${club} on ${brand.appName} with invite code ${code}.`,
+    keepPhotos: 'Keep card photos after export',
     accountSignedIn: 'Signed in',
-    accountGuest: 'Guest',
+    accountGuest: 'Demo',
     subPro: brand.proName,
     subActive: 'Active',
     subFree: 'Free',
     subRestore: 'Restore purchases',
     subManage: 'Manage subscription',
     prefNotifications: 'Notifications',
-    prefReminders: 'Reminders',
     prefAnalytics: 'Share usage analytics',
     aboutPrivacy: 'Privacy Policy',
     aboutTerms: 'Terms of Service',
@@ -423,11 +477,12 @@ export const content = {
     deleteAccount: 'Delete account',
     deleteConfirmTitle: 'Delete account?',
     deleteConfirmBody:
-      'This permanently deletes your account and all of your data. This cannot be undone.',
+      'This permanently deletes your account. Clubs you created are deleted with every event, card and player in them. This cannot be undone.',
     deleteConfirmCancel: 'Cancel',
     deleteConfirmAction: 'Delete',
     deleteErrorTitle: 'Could not delete account',
     deleteErrorBody: 'Something went wrong. Please try again.',
+    resetDemo: 'Reset demo data',
   },
 
   errorBoundary: {

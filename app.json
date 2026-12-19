@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "Expo App Template",
-    "slug": "expo-app-template",
+    "name": "ScoreDesk",
+    "slug": "scoredesk",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "expoapptemplate",
+    "scheme": "scoredesk",
     "userInterfaceStyle": "light",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.example.expoapptemplate",
+      "bundleIdentifier": "com.example.scoredesk",
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.example.expoapptemplate",
+      "package": "com.example.scoredesk",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -51,6 +51,22 @@
         }
       ],
       "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "ScoreDesk uses the camera to photograph signed scorecards so it can read the scores.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ScoreDesk opens your photos so you can import pictures of signed scorecards.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "./plugins/with-inhibit-pod-warnings",
       "./plugins/with-disable-script-sandboxing"
     ],

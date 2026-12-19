@@ -49,7 +49,18 @@ export type AnalyticsEvents = {
   notification_opened: { url: string };
   analytics_opt_out_toggled: { opted_out: boolean };
   app_error_boundary: { message: string };
-  home_cta_pressed: undefined;
+  organization_created: { kind: string; scoring_software: string };
+  organization_joined: undefined;
+  course_saved: { holes: number; has_rating: boolean };
+  player_saved: { has_ghin: boolean; has_index: boolean };
+  event_created: { holes: number };
+  event_gate_hit: { events: number };
+  card_captured: { source: 'camera' | 'library' };
+  card_read: { duration_ms: number };
+  card_read_failed: { reason: string };
+  card_reviewed: { rows: number; corrected_cells: number; flagged: number; confirmed: boolean };
+  event_finalized: { cards: number; players: number };
+  export_shared: { format: string; rows: number };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

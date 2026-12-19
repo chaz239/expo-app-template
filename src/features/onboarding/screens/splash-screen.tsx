@@ -68,7 +68,7 @@ export default function SplashScreen() {
       return;
     }
     navigated.current = true;
-    router.replace(hasSupabase && !isSignedIn ? '/sign-in' : '/home');
+    router.replace(hasSupabase && !isSignedIn ? '/sign-in' : '/events');
   }, [router, pathname, hydrated, delayDone, onboardingDone, sessionLoading, isSignedIn]);
 
   if (!hydrated || onboardingDone !== false) {
@@ -79,7 +79,7 @@ export default function SplashScreen() {
     <OnboardingScaffold flow={flow} ctaTitle={null}>
       <View style={styles.center}>
         <Animated.View entering={enter} style={styles.row}>
-          <Icon name="leaf.fill" size={46} color={colors.ctaFill} style={styles.leaf} />
+          <Icon name="flag.fill" size={46} color={colors.fairway} style={styles.leaf} />
           <Text style={styles.wordmark} numberOfLines={1} adjustsFontSizeToFit>
             {brand.wordmark}
           </Text>

@@ -3,37 +3,18 @@ import type { Href } from 'expo-router';
 export const STEPS = [
   'index',
   'welcome',
-  'gender',
-  'usage',
-  'source',
-  'tried-before',
-  'results-graph',
-  'habits',
-  'birthdate',
-  'goal',
-  'weekly-spend',
-  'realistic-target',
-  'pace',
-  'comparison',
-  'obstacles',
-  'potential-graph',
-  'trust-privacy',
-  'apple-health',
-  'savings-preview',
-  'rollover',
-  'rating',
-  'notifications',
-  'referral',
-  'all-done',
-  'generating',
-  'plan-ready',
+  'organization-kind',
+  'scoring-software',
+  'card-volume',
+  'how-it-works',
   'sign-in',
+  'club-setup',
   'paywall',
 ] as const;
 
 export type Step = (typeof STEPS)[number];
 
-const CHROME_HIDDEN = new Set<Step>(['index', 'welcome', 'generating', 'plan-ready', 'paywall']);
+const CHROME_HIDDEN = new Set<Step>(['index', 'welcome', 'paywall']);
 
 const PROGRESS_STEPS = STEPS.filter((step) => !CHROME_HIDDEN.has(step));
 

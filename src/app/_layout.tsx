@@ -74,7 +74,12 @@ export default function RootLayout() {
                 animationMatchesGesture: true,
                 gestureEnabled: true,
               }}
-            />
+            >
+              <Stack.Screen
+                name="event/[id]/capture"
+                options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+              />
+            </Stack>
           </SafeAreaProvider>
         </AnalyticsProvider>
       </QueryClientProvider>

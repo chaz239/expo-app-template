@@ -33,6 +33,282 @@ export type Database = {
   };
   public: {
     Tables: {
+      card_rows: {
+        Row: {
+          card_in: number | null;
+          card_out: number | null;
+          card_total: number | null;
+          confidence: number[];
+          created_at: string;
+          id: string;
+          name_as_read: string;
+          name_confidence: number;
+          organization_id: string;
+          player_id: string | null;
+          position: number;
+          scorecard_id: string;
+          scores: (number | null)[];
+        };
+        Insert: {
+          card_in?: number | null;
+          card_out?: number | null;
+          card_total?: number | null;
+          confidence: number[];
+          created_at?: string;
+          id?: string;
+          name_as_read?: string;
+          name_confidence?: number;
+          organization_id: string;
+          player_id?: string | null;
+          position: number;
+          scorecard_id: string;
+          scores: (number | null)[];
+        };
+        Update: {
+          card_in?: number | null;
+          card_out?: number | null;
+          card_total?: number | null;
+          confidence?: number[];
+          created_at?: string;
+          id?: string;
+          name_as_read?: string;
+          name_confidence?: number;
+          organization_id?: string;
+          player_id?: string | null;
+          position?: number;
+          scorecard_id?: string;
+          scores?: (number | null)[];
+        };
+        Relationships: [];
+      };
+      courses: {
+        Row: {
+          course_rating: number | null;
+          created_at: string;
+          holes: number;
+          id: string;
+          name: string;
+          organization_id: string;
+          par: number[];
+          slope: number | null;
+          stroke_index: number[];
+          tee_name: string;
+        };
+        Insert: {
+          course_rating?: number | null;
+          created_at?: string;
+          holes: number;
+          id?: string;
+          name: string;
+          organization_id: string;
+          par: number[];
+          slope?: number | null;
+          stroke_index: number[];
+          tee_name?: string;
+        };
+        Update: {
+          course_rating?: number | null;
+          created_at?: string;
+          holes?: number;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+          par?: number[];
+          slope?: number | null;
+          stroke_index?: number[];
+          tee_name?: string;
+        };
+        Relationships: [];
+      };
+      events: {
+        Row: {
+          course_id: string;
+          created_at: string;
+          created_by: string | null;
+          event_date: string;
+          id: string;
+          name: string;
+          organization_id: string;
+          status: string;
+        };
+        Insert: {
+          course_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_date: string;
+          id?: string;
+          name: string;
+          organization_id: string;
+          status?: string;
+        };
+        Update: {
+          course_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_date?: string;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      organization_members: {
+        Row: {
+          created_at: string;
+          organization_id: string;
+          role: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          organization_id: string;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          organization_id?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      organizations: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          id: string;
+          invite_code: string;
+          kind: string;
+          name: string;
+          retain_card_photos: boolean;
+          scoring_software: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          invite_code?: string;
+          kind: string;
+          name: string;
+          retain_card_photos?: boolean;
+          scoring_software?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          invite_code?: string;
+          kind?: string;
+          name?: string;
+          retain_card_photos?: boolean;
+          scoring_software?: string;
+        };
+        Relationships: [];
+      };
+      players: {
+        Row: {
+          created_at: string;
+          ghin_number: string | null;
+          handicap_index: number | null;
+          id: string;
+          name: string;
+          organization_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          ghin_number?: string | null;
+          handicap_index?: number | null;
+          id?: string;
+          name: string;
+          organization_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ghin_number?: string | null;
+          handicap_index?: number | null;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+        };
+        Relationships: [];
+      };
+      scan_usage: {
+        Row: {
+          day: string;
+          organization_id: string;
+          scans: number;
+        };
+        Insert: {
+          day?: string;
+          organization_id: string;
+          scans?: number;
+        };
+        Update: {
+          day?: string;
+          organization_id?: string;
+          scans?: number;
+        };
+        Relationships: [];
+      };
+      scorecards: {
+        Row: {
+          attested: boolean | null;
+          confirmed_at: string | null;
+          confirmed_by: string | null;
+          corrected_cells: number;
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          event_id: string;
+          group_label: string | null;
+          id: string;
+          image_path: string | null;
+          model: string | null;
+          organization_id: string;
+          raw_extraction: Json | null;
+          read_ms: number | null;
+          status: string;
+        };
+        Insert: {
+          attested?: boolean | null;
+          confirmed_at?: string | null;
+          confirmed_by?: string | null;
+          corrected_cells?: number;
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          event_id: string;
+          group_label?: string | null;
+          id?: string;
+          image_path?: string | null;
+          model?: string | null;
+          organization_id: string;
+          raw_extraction?: Json | null;
+          read_ms?: number | null;
+          status?: string;
+        };
+        Update: {
+          attested?: boolean | null;
+          confirmed_at?: string | null;
+          confirmed_by?: string | null;
+          corrected_cells?: number;
+          created_at?: string;
+          created_by?: string | null;
+          error?: string | null;
+          event_id?: string;
+          group_label?: string | null;
+          id?: string;
+          image_path?: string | null;
+          model?: string | null;
+          organization_id?: string;
+          raw_extraction?: Json | null;
+          read_ms?: number | null;
+          status?: string;
+        };
+        Relationships: [];
+      };
       onboarding_responses: {
         Row: {
           created_at: string;
@@ -89,8 +365,24 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      consume_scan_quota: {
+        Args: { org: string };
+        Returns: number;
+      };
+      create_organization: {
+        Args: { org_name: string; org_kind: string; software: string };
+        Returns: string;
+      };
       delete_current_user: {
         Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      join_organization: {
+        Args: { code: string };
+        Returns: string;
+      };
+      save_card_review: {
+        Args: { card: string; card_rows_json: Json; corrected: number; confirm: boolean };
         Returns: undefined;
       };
     };

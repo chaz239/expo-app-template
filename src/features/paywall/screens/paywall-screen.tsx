@@ -164,7 +164,7 @@ export default function PaywallScreen({ entry = 'onboarding' }: { entry?: Paywal
       return;
     }
     if (entry === 'gate') {
-      router.replace('/home');
+      router.replace('/events');
       return;
     }
     void finish();

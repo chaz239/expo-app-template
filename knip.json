@@ -4,7 +4,8 @@
     "src/app/**/*.{ts,tsx}",
     "src/constants/config.ts",
     "src/lib/analytics.tsx",
-    "plugins/*.js"
+    "plugins/*.js",
+    "src/**/*.test.ts"
   ],
   "project": ["src/**/*.{ts,tsx}", "plugins/*.js"],
   "ignore": ["src/types/database.ts"],

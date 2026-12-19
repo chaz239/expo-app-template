@@ -1,18 +1,8 @@
-export type Gender = 'male' | 'female' | 'other';
+import type { CardVolume } from '@/constants/content';
+import type { OrganizationKind, ScoringSoftware } from '@/features/scoring/types';
 
-export type UsageLevel = 'light' | 'regular' | 'heavy';
-
-export type DiscoverySource =
-  | 'instagram'
-  | 'tiktok'
-  | 'tv'
-  | 'friends'
-  | 'facebook'
-  | 'youtube'
-  | 'google';
-
-export type HabitVariant = 'pouches' | 'loose';
-
-export type QuitGoal = 'quitCompletely' | 'cutBack' | 'stayFree';
-
-export type Obstacle = 'consistency' | 'cravings' | 'support' | 'schedule' | 'socialPressure';
+export type OnboardingAnswers = {
+  organizationKind?: OrganizationKind;
+  scoringSoftware?: ScoringSoftware;
+  cardVolume?: CardVolume;
+};

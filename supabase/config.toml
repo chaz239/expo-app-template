@@ -1,6 +1,6 @@
-project_id = "expoapptemplate"
+project_id = "scoredesk"
 
 [auth]
 enable_anonymous_sign_ins = false
-site_url = "expoapptemplate://"
-additional_redirect_urls = ["expoapptemplate://", "expoapptemplate://**"]
+site_url = "scoredesk://"
+additional_redirect_urls = ["scoredesk://", "scoredesk://**"]

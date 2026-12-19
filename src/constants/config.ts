@@ -40,7 +40,7 @@ const productionServiceConfigured: Record<ProductionService, boolean> = {
   posthog: hasPostHog,
 };
 
-const requiredProductionServices: readonly ProductionService[] = [];
+const requiredProductionServices: readonly ProductionService[] = ['supabase', 'revenuecat'];
 
 function unconfiguredLabels(services: readonly ProductionService[]): string[] {
   return services.flatMap((service) =>

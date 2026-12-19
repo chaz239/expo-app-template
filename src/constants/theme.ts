@@ -17,6 +17,11 @@ export const colors = {
   accent: '#2E90FA',
   accentSoft: '#EAF2FE',
   success: '#33C15B',
+  fairway: '#2F7D4F',
+  fairwaySoft: '#E7F3EC',
+  warning: '#B7791F',
+  warningSoft: '#FDF3E1',
+  dangerSoft: '#FCEAEA',
   danger: '#E24C4C',
   orange: '#DE9B68',
   blue: '#6996DA',
@@ -26,6 +31,7 @@ export const colors = {
   shadowBlue: '#14284C',
   shadowInk: '#28282D',
   white: '#FFFFFF',
+  overlay: 'rgba(0, 0, 0, 0.45)',
   transparent: 'transparent',
 } as const;
 

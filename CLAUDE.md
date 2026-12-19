@@ -1,7 +1,8 @@
-# Expo App Template
+# ScoreDesk
 
-Expo SDK 57 / React Native 0.86 / React 19 (React Compiler on). Dev-client, **CNG** project,
-package manager is **bun**.
+Golf scorecard reader for club and league organizers, built on an Expo app template. Expo SDK 58 /
+React Native 0.88 / React 19 (React Compiler on). Dev-client, **CNG** project, package manager is
+**bun**. See `README.md` for the product flow and backend setup.
 
 ## Building & running the app, READ THIS FIRST
 
@@ -74,8 +75,11 @@ Then `bun run dev` for Metro. Profiles live in `eas.json` (`development`, `devel
   purchases, entitlements and the hosted paywall are inert on a simulator even with keys set. Use a
   `development-device` build plus a StoreKit config or a sandbox tester.
 
-Everything else, including the whole onboarding flow, auth UI and the built-in paywall, runs on the
-simulator.
+- **The camera.** The simulator has no camera, so the capture screen shows a black preview. Use
+  "Choose photos" (drag a scorecard photo onto the simulator first) or a real device.
+
+Everything else, including the whole onboarding flow, auth UI, the built-in paywall and the demo
+card reading, runs on the simulator.
 
 ## Environment hygiene (prevents the recurring mess)
 
@@ -166,10 +170,23 @@ simulator.
 - **No manual memoization.** The React Compiler is on; `useMemo`/`useCallback` are flagged by
   `react-doctor`. Effects that need a stable function inline the logic instead.
 
+## Scoring app conventions
+
+- **Golf logic is pure and tested.** Totals, WHS handicap maths, validation, name matching, the
+  leaderboard and CSV exports live in `src/features/scoring/` with no React or I/O, covered by
+  `src/features/scoring/scoring.test.ts` (`bun run test`). Change the logic there, add a test.
+- **Data goes through `ClubRepository`** (`src/features/club/repository.ts`). `api.ts` picks the
+  Supabase implementation when `hasSupabase`, else the on-device demo one; both must keep the same
+  behaviour. Screens use the hooks in `src/features/club/hooks/use-club.ts`, never `club` directly.
+- **Card reading only happens in `supabase/functions/read-scorecard`.** The Gemini key is a function
+  secret. Prompt and response validation live in `extraction.ts` with Deno tests.
+- **Schema changes are new migrations** with RLS and per-command policies, plus matching types in
+  `src/types/database.ts`.
+
 ## Checks before calling work done
 
 ```bash
-bun run check       # typecheck + lint + format:check + knip, exactly what CI runs
+bun run check       # typecheck + lint + format:check + knip + scoring tests, exactly what CI runs
 ```
 
 Or individually: `bun run typecheck` (`tsc --noEmit`), `bun run lint` (`oxlint --type-aware`, config

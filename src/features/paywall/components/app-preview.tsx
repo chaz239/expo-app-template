@@ -9,9 +9,9 @@ const PREVIEW_WIDTH = 172;
 export function AppPreview() {
   const { mock } = content.paywall;
   const stats = [
-    { value: mock.unitsValue, label: mock.unitsLabel },
+    { value: mock.playersValue, label: mock.playersLabel },
     { value: mock.savedValue, label: mock.savedLabel },
-    { value: mock.healthValue, label: mock.healthLabel },
+    { value: mock.typedValue, label: mock.typedLabel },
   ];
 
   return (
@@ -21,9 +21,9 @@ export function AppPreview() {
           {mock.wordmark}
         </Text>
         <View style={styles.previewHero}>
-          <Text style={styles.previewHeroValue}>{mock.daysValue}</Text>
+          <Text style={styles.previewHeroValue}>{mock.heroValue}</Text>
           <Text style={styles.previewHeroLabel} numberOfLines={1}>
-            {mock.daysLabel}
+            {mock.heroLabel}
           </Text>
         </View>
         <View style={styles.previewStatRow}>
@@ -42,12 +42,12 @@ export function AppPreview() {
         <View style={styles.previewRow}>
           <View style={styles.previewRowHeader}>
             <Text style={styles.previewRowTitle} numberOfLines={1}>
-              {mock.checkinTitle}
+              {mock.eventTitle}
             </Text>
-            <Text style={styles.previewRowTime}>{mock.checkinTime}</Text>
+            <Text style={styles.previewRowTime}>{mock.eventTime}</Text>
           </View>
           <Text style={styles.previewRowDetail} numberOfLines={1}>
-            {mock.checkinStat}
+            {mock.eventStat}
           </Text>
         </View>
       </View>

@@ -119,7 +119,7 @@ export function useFlow(step: Step): OnboardingFlow {
     if (router.canDismiss()) {
       router.dismissAll();
     }
-    router.replace('/home');
+    router.replace('/events');
   };
 
   return {

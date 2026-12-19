@@ -2,17 +2,17 @@ import { Redirect, Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { hasRevenueCat, hasSupabase } from '@/constants/config';
+import { hasSupabase } from '@/constants/config';
 import { content } from '@/constants/content';
 import { colors } from '@/constants/theme';
 import { useSession } from '@/features/auth/hooks/use-session';
-import { useEntitlement } from '@/features/paywall/hooks/use-entitlement';
+import { useOrganization } from '@/features/club/hooks/use-club';
 
 export default function TabsLayout() {
   const { isSignedIn, isLoading: sessionLoading } = useSession();
-  const { isPro, isLoading: entitlementLoading } = useEntitlement();
+  const { organization, isLoading: organizationLoading } = useOrganization();
 
-  if ((hasSupabase && sessionLoading) || (hasRevenueCat && entitlementLoading)) {
+  if ((hasSupabase && sessionLoading) || organizationLoading) {
     return <View style={styles.gate} />;
   }
 
@@ -20,15 +20,15 @@ export default function TabsLayout() {
     return <Redirect href="/sign-in" />;
   }
 
-  if (hasRevenueCat && !isPro) {
-    return <Redirect href={{ pathname: '/paywall', params: { context: 'gate' } }} />;
+  if (!organization) {
+    return <Redirect href="/club-setup" />;
   }
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.ink,
+        tabBarActiveTintColor: colors.fairway,
         tabBarInactiveTintColor: colors.disabledFill,
         tabBarStyle: {
           backgroundColor: colors.white,
@@ -37,16 +37,30 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="home"
+        name="events"
         options={{
-          title: content.home.tabTitle,
-          tabBarIcon: ({ color, size }) => <Icon name="house.fill" size={size} color={color} />,
+          title: content.tabs.events,
+          tabBarIcon: ({ color, size }) => <Icon name="flag.fill" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="players"
+        options={{
+          title: content.tabs.players,
+          tabBarIcon: ({ color, size }) => <Icon name="person.2.fill" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="courses"
+        options={{
+          title: content.tabs.courses,
+          tabBarIcon: ({ color, size }) => <Icon name="map.fill" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: content.settings.title,
+          title: content.tabs.settings,
           tabBarIcon: ({ color, size }) => <Icon name="gearshape.fill" size={size} color={color} />,
         }}
       />

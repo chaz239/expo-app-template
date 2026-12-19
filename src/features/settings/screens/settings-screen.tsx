@@ -1,9 +1,11 @@
+import { useRouter } from 'expo-router';
 import { Fragment, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
@@ -16,13 +18,16 @@ import { Icon } from '@/components/ui/icon';
 import type { IconName } from '@/components/ui/icon';
 import { ScreenBackground } from '@/components/ui/screen-background';
 import { brand } from '@/constants/brand';
-import { hasRevenueCat } from '@/constants/config';
+import { hasRevenueCat, hasSupabase } from '@/constants/config';
 import { content } from '@/constants/content';
 import { colors, withAlpha } from '@/constants/theme';
-import { deleteAccount, signOut } from '@/features/auth/api';
+import { clearLocalUserState, deleteAccount, signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/hooks/use-session';
+import { useOrganization, useSetRetainPhotos } from '@/features/club/hooks/use-club';
+import { clearDemoData } from '@/features/club/local';
 import { runRestore } from '@/features/paywall/api';
 import { useEntitlement } from '@/features/paywall/hooks/use-entitlement';
+import type { Organization } from '@/features/scoring/types';
 import { analyticsOptedOut, captureEvent, setAnalyticsOptOut } from '@/lib/analytics';
 import { presentCustomerCenter } from '@/lib/revenuecat-ui';
 import { attempt, runInBackground } from '@/lib/tasks';
@@ -89,7 +94,64 @@ async function restoreOrAlert(): Promise<void> {
   Alert.alert(content.paywall.restoreErrorTitle, content.paywall.restoreErrorBody);
 }
 
+function shareInvite(name: string, code: string): void {
+  void runInBackground(Share.share({ message: content.settings.inviteMessage(name, code) }));
+}
+
+function clubRows(
+  organization: Organization | null,
+  retain: Toggle,
+  onResetDemo: () => void,
+): Row[] {
+  if (!organization) {
+    return [];
+  }
+  const owner = organization.role === 'owner';
+  const { inviteCode } = organization;
+  return [
+    { symbol: 'flag.fill', label: content.settings.clubName, value: organization.name },
+    {
+      symbol: 'person.badge.key.fill',
+      label: content.settings.clubRole,
+      value: owner ? content.settings.roleOwner : content.settings.roleStaff,
+    },
+    ...(hasSupabase && inviteCode
+      ? [
+          {
+            symbol: 'person.badge.plus' as const,
+            label: content.settings.inviteCode,
+            value: inviteCode,
+            onPress: () => shareInvite(organization.name, inviteCode),
+          },
+        ]
+      : []),
+    ...(owner
+      ? [
+          {
+            symbol: 'photo.on.rectangle' as const,
+            label: content.settings.keepPhotos,
+            toggle: retain,
+            onPress: () => retain.onValueChange(!retain.value),
+          },
+        ]
+      : []),
+    ...(hasSupabase
+      ? []
+      : [
+          {
+            symbol: 'arrow.counterclockwise' as const,
+            label: content.settings.resetDemo,
+            tint: colors.dangerText,
+            onPress: onResetDemo,
+          },
+        ]),
+  ];
+}
+
 export default function SettingsScreen() {
+  const router = useRouter();
+  const { organization } = useOrganization();
+  const setRetainPhotos = useSetRetainPhotos(organization);
   const insets = useSafeAreaInsets();
   const { user } = useSession();
   const { isPro } = useEntitlement();
@@ -110,7 +172,36 @@ export default function SettingsScreen() {
     void runInBackground(setAnalyticsOptOut(!next));
   };
 
+  const resetDemo = () => {
+    Alert.alert(content.settings.resetDemo, content.common.demoBody, [
+      { text: content.common.cancel, style: 'cancel' },
+      {
+        text: content.settings.resetDemo,
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            await runInBackground(clearDemoData());
+            await clearLocalUserState();
+            router.replace('/');
+          })();
+        },
+      },
+    ]);
+  };
+
+  const retainToggle: Toggle = {
+    value: organization?.retainCardPhotos ?? false,
+    onValueChange: (next) => {
+      void runInBackground(setRetainPhotos.mutateAsync(next));
+    },
+  };
+
   const sections: Section[] = [
+    {
+      key: 'club',
+      title: content.settings.sectionClub,
+      rows: clubRows(organization, retainToggle, resetDemo),
+    },
     {
       key: 'account',
       title: content.settings.sectionAccount,
@@ -156,7 +247,6 @@ export default function SettingsScreen() {
       title: content.settings.sectionPreferences,
       rows: [
         { symbol: 'bell.fill', label: content.settings.prefNotifications, onPress: openSettings },
-        { symbol: 'clock.fill', label: content.settings.prefReminders, onPress: openSettings },
         {
           symbol: 'chart.bar.fill',
           label: content.settings.prefAnalytics,
@@ -227,19 +317,25 @@ export default function SettingsScreen() {
         ]}
       >
         <Text style={styles.screenTitle}>{content.settings.title}</Text>
-        {sections.map((section) => (
-          <View key={section.key} style={styles.section}>
-            {section.title ? <Text style={styles.sectionLabel}>{section.title}</Text> : null}
-            <GlassSurface radius={16} tintColor={withAlpha(colors.white, 0.85)} style={styles.card}>
-              {section.rows.map((row, index) => (
-                <Fragment key={row.label}>
-                  <SettingRow row={row} />
-                  {index < section.rows.length - 1 ? <View style={styles.divider} /> : null}
-                </Fragment>
-              ))}
-            </GlassSurface>
-          </View>
-        ))}
+        {sections
+          .filter((section) => section.rows.length > 0)
+          .map((section) => (
+            <View key={section.key} style={styles.section}>
+              {section.title ? <Text style={styles.sectionLabel}>{section.title}</Text> : null}
+              <GlassSurface
+                radius={16}
+                tintColor={withAlpha(colors.white, 0.85)}
+                style={styles.card}
+              >
+                {section.rows.map((row, index) => (
+                  <Fragment key={row.label}>
+                    <SettingRow row={row} />
+                    {index < section.rows.length - 1 ? <View style={styles.divider} /> : null}
+                  </Fragment>
+                ))}
+              </GlassSurface>
+            </View>
+          ))}
         <Text style={styles.version}>{content.settings.version}</Text>
       </ScrollView>
     </View>

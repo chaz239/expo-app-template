@@ -21,6 +21,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { content } from '@/constants/content';
 import { colors, layout } from '@/constants/theme';
 import { useCardPhoto, useSavePlayer, useSaveReview } from '@/features/club/hooks/use-club';
+import { ClubError } from '@/features/club/repository';
 import { useEventContext } from '@/features/events/hooks/use-event-context';
 import type { CardRow, Course, HoleScore, Player, Scorecard } from '@/features/scoring/types';
 import { blocksConfirmation, countCorrections, validateCard } from '@/features/scoring/validation';
@@ -161,8 +162,12 @@ function ReviewBody({
       });
       allowLeave.current = true;
       router.back();
-    } catch {
-      Alert.alert(content.common.genericErrorTitle, content.common.genericErrorBody);
+    } catch (error) {
+      const message =
+        error instanceof ClubError && error.code === 'event-finalized'
+          ? content.event.eventFinalized
+          : content.common.genericErrorBody;
+      Alert.alert(content.common.genericErrorTitle, message);
     }
   };
 

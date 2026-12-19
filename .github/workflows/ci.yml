@@ -54,7 +54,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Typecheck edge functions
-        run: deno check supabase/functions/secure-call/index.ts supabase/functions/read-scorecard/index.ts supabase/functions/delete-account/index.ts
+        run: deno check supabase/functions/secure-call/index.ts supabase/functions/read-scorecard/index.ts supabase/functions/delete-account/index.ts supabase/functions/revenuecat-webhook/index.ts
       - name: Lint edge functions
         run: deno lint supabase/functions
       - name: Test edge functions

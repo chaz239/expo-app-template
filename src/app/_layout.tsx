@@ -13,6 +13,7 @@ import { PrimaryCTA } from '@/components/ui/primary-cta';
 import { assertProductionServicesConfigured } from '@/constants/config';
 import { content } from '@/constants/content';
 import { colors, layout, text } from '@/constants/theme';
+import { resumeIntake } from '@/features/capture/intake';
 import { useRevenueCatSync } from '@/features/paywall/hooks/use-revenuecat';
 import { useAnalyticsIdentity } from '@/hooks/use-analytics-identity';
 import { useAnalyticsSuperProperties } from '@/hooks/use-analytics-super-properties';
@@ -23,6 +24,8 @@ import { queryClient } from '@/lib/query-client';
 assertProductionServicesConfigured();
 
 void SplashScreen.preventAutoHideAsync();
+
+resumeIntake();
 
 function AppServices() {
   useRevenueCatSync();

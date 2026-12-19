@@ -4,7 +4,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -16,7 +15,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Badge } from '@/components/ui/badge';
 import type { BadgeTone } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Icon } from '@/components/ui/icon';
 import { ListCard } from '@/components/ui/list-card';
 import { PrimaryCTA } from '@/components/ui/primary-cta';
 import { HeaderButton, ScreenHeader } from '@/components/ui/screen-header';
@@ -34,6 +32,7 @@ import type { Course, Player, Scorecard, ScorecardStatus } from '@/features/scor
 import { validateCard } from '@/features/scoring/validation';
 import { runInBackground } from '@/lib/tasks';
 
+import { IntakeNotices } from '../components/intake-notices';
 import { formatEventDate } from '../format';
 import { useEventContext } from '../hooks/use-event-context';
 
@@ -95,10 +94,6 @@ export default function EventScreen() {
   const pending = jobs.filter(
     (job) => job.eventId === id && (job.stage === 'queued' || job.stage === 'uploading'),
   ).length;
-  const failedUploads = jobs.filter(
-    (job) => job.eventId === id && job.stage === 'failed' && job.cardId === null,
-  ).length;
-  const clearFinished = useIntake((state) => state.clearFinished);
   const readCard = useReadScorecard(id);
   const deleteCard = useDeleteScorecard(id);
   const deleteEvent = useDeleteEvent(organization?.id);
@@ -272,15 +267,7 @@ export default function EventScreen() {
             <Badge label={content.event.queue(pending)} tone="info" symbol="arrow.up.circle.fill" />
           ) : null}
         </View>
-        {failedUploads > 0 ? (
-          <View style={styles.failed}>
-            <Icon name="exclamationmark.triangle.fill" size={16} color={colors.danger} />
-            <Text style={styles.failedText}>{content.event.uploadFailed(failedUploads)}</Text>
-            <Pressable accessibilityRole="button" onPress={() => clearFinished(id)} hitSlop={8}>
-              <Text style={styles.dismiss}>{content.event.dismiss}</Text>
-            </Pressable>
-          </View>
-        ) : null}
+        <IntakeNotices eventId={id} />
         {scorecards.length === 0 && pending === 0 ? (
           <EmptyState
             symbol="camera.viewfinder"
@@ -344,25 +331,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 14,
-  },
-  failed: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: colors.dangerSoft,
-  },
-  failedText: {
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.ink,
-  },
-  dismiss: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.danger,
   },
   section: {
     fontSize: 18,

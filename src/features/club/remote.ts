@@ -1,5 +1,4 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
-import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
 
 import type { Organization, Scorecard } from '@/features/scoring/types';
@@ -14,8 +13,45 @@ import type { ClubRepository, CourseInput, PlayerInput } from './repository';
 const BUCKET = 'scorecards';
 const SIGNED_URL_SECONDS = 60 * 60;
 const FOREIGN_KEY_VIOLATION = '23503';
+const UNIQUE_VIOLATION = '23505';
+const DUPLICATE_PHOTO_INDEX = 'scorecards_event_source_hash_idx';
 
-type PostgrestFailure = { code?: string; message: string } | null;
+type PostgrestFailure = { code?: string; message: string; hint?: string } | null;
+
+function ruleError(error: PostgrestFailure): ClubError | null {
+  if (error?.hint === 'event-finalized') {
+    return new ClubError('event-finalized', error.message);
+  }
+  if (error?.hint === 'subscription-required') {
+    return new ClubError('subscription-required', error.message);
+  }
+  if (error?.code === UNIQUE_VIOLATION && error.message.includes(DUPLICATE_PHOTO_INDEX)) {
+    return new ClubError('duplicate-card', error.message);
+  }
+  return null;
+}
+
+function checkRules(error: PostgrestFailure): void {
+  const refusal = ruleError(error);
+  if (refusal) {
+    throw refusal;
+  }
+  check(error);
+}
+
+function isAlreadyStored(error: unknown): boolean {
+  if (!isRecord(error)) {
+    return false;
+  }
+  const message = typeof error.message === 'string' ? error.message : '';
+  return error.statusCode === '409' || error.status === 409 || /already exists/iu.test(message);
+}
+
+async function findScorecard(id: string): Promise<Scorecard | null> {
+  const { data, error } = await supabase.from('scorecards').select('*').eq('id', id).maybeSingle();
+  check(error);
+  return data ? toScorecard(data, []) : null;
+}
 
 function check(error: PostgrestFailure): void {
   if (error) {
@@ -222,6 +258,7 @@ export const remoteRepository: ClubRepository = {
       })
       .select('*')
       .single();
+    checkRules(error);
     return toEvent(required(data, error));
   },
 
@@ -281,22 +318,40 @@ export const remoteRepository: ClubRepository = {
     return (cards ?? []).map((card) => toScorecard(card, grouped.get(card.id) ?? []));
   },
 
-  async addScorecard(organizationId, eventId, photoUri) {
-    const id = Crypto.randomUUID();
-    const path = `${organizationId}/${eventId}/${id}.jpg`;
-    const bytes = await new File(photoUri).bytes();
+  async addScorecard(organizationId, eventId, photo) {
+    const existing = await findScorecard(photo.id);
+    if (existing) {
+      return existing;
+    }
+    const path = `${organizationId}/${eventId}/${photo.id}.jpg`;
+    const bytes = await new File(photo.uri).bytes();
     const upload = await supabase.storage
       .from(BUCKET)
       .upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
-    check(upload.error);
+    if (upload.error && !isAlreadyStored(upload.error)) {
+      check(upload.error);
+    }
     const { data, error } = await supabase
       .from('scorecards')
-      .insert({ id, organization_id: organizationId, event_id: eventId, image_path: path })
+      .insert({
+        id: photo.id,
+        organization_id: organizationId,
+        event_id: eventId,
+        image_path: path,
+        source_hash: photo.sourceHash,
+      })
       .select('*')
       .single();
+    if (error?.code === UNIQUE_VIOLATION && !error.message.includes(DUPLICATE_PHOTO_INDEX)) {
+      const saved = await findScorecard(photo.id);
+      if (saved) {
+        return saved;
+      }
+    }
     if (error) {
       await removePhotos([path]);
     }
+    checkRules(error);
     return toScorecard(required(data, error), []);
   },
 
@@ -309,8 +364,14 @@ export const remoteRepository: ClubRepository = {
       return;
     }
     const failure = await functionErrorMessage(cause);
+    if (failure.status === 409) {
+      return;
+    }
     if (failure.status === 429) {
       throw new ClubError('limit-reached', failure.message);
+    }
+    if (failure.status === 0 || failure.status >= 500) {
+      throw new ClubError('reader-unavailable', failure.message);
     }
     throw new ClubError('reader-failed', failure.message);
   },
@@ -335,7 +396,7 @@ export const remoteRepository: ClubRepository = {
       corrected: input.correctedCells,
       confirm: input.confirm,
     });
-    check(error);
+    checkRules(error);
   },
 
   async deleteScorecard(scorecard: Scorecard) {

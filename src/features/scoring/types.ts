@@ -69,6 +69,7 @@ export type Scorecard = {
   id: string;
   eventId: string;
   imagePath: string | null;
+  sourceHash?: string | null;
   status: ScorecardStatus;
   groupLabel: string | null;
   attested: boolean | null;

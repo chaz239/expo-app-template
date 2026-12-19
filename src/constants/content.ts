@@ -282,8 +282,15 @@ export const content = {
     reopen: 'Reopen event',
     queue: (count: number) => `${plural(count, 'photo', 'photos')} uploading`,
     uploadFailed: (count: number) =>
-      `${plural(count, 'photo', 'photos')} could not be added. Check your connection and add ${count === 1 ? 'it' : 'them'} again.`,
+      `${plural(count, 'photo', 'photos')} could not be added after several tries.`,
+    duplicates: (count: number) =>
+      `${plural(count, 'photo was', 'photos were')} already in this event, so ${count === 1 ? 'it was' : 'they were'} skipped.`,
+    waiting: (count: number) =>
+      `${plural(count, 'photo', 'photos')} waiting for a connection. ScoreDesk keeps trying, even after a restart.`,
+    retry: 'Retry',
     dismiss: 'Dismiss',
+    subscriptionRequired: 'Your free event is used. Subscribe to run more events.',
+    eventFinalized: 'This event is exported. Reopen it to add or change cards.',
     limitReached: 'Today’s reading limit is used up. Try again tomorrow or contact support.',
     finalizedNote: 'This event is exported. Reopen it to add or change cards.',
     flagged: (count: number) => plural(count, 'box to check', 'boxes to check'),

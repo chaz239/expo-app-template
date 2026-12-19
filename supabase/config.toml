@@ -4,3 +4,6 @@ project_id = "scoredesk"
 enable_anonymous_sign_ins = false
 site_url = "scoredesk://"
 additional_redirect_urls = ["scoredesk://", "scoredesk://**"]
+
+[functions.revenuecat-webhook]
+verify_jwt = false

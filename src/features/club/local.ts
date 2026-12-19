@@ -78,11 +78,15 @@ function seedFrom(id: string): number {
 }
 
 function persistPhoto(uri: string, id: string): string {
-  const folder = new Directory(Paths.document, PHOTO_FOLDER);
-  folder.create({ idempotent: true, intermediates: true });
-  const target = new File(folder, `${id}.jpg`);
-  new File(uri).copySync(target, { overwrite: true });
-  return target.uri;
+  try {
+    const folder = new Directory(Paths.document, PHOTO_FOLDER);
+    folder.create({ idempotent: true, intermediates: true });
+    const target = new File(folder, `${id}.jpg`);
+    new File(uri).copySync(target, { overwrite: true });
+    return target.uri;
+  } catch {
+    return uri;
+  }
 }
 
 function deletePhoto(uri: string | null): void {
@@ -258,12 +262,30 @@ export const localRepository: ClubRepository = {
       .toSorted((left, right) => left.createdAt.localeCompare(right.createdAt));
   },
 
-  async addScorecard(_organizationId, eventId, photoUri) {
-    const id = Crypto.randomUUID();
+  async addScorecard(_organizationId, eventId, photo) {
+    const current = await load();
+    const existing = current.scorecards.find((item) => item.id === photo.id);
+    if (existing) {
+      return existing;
+    }
+    const event = current.events.find((item) => item.id === eventId);
+    if (event?.status === 'finalized') {
+      throw new ClubError('event-finalized', 'This event is finalized.');
+    }
+    const duplicate =
+      photo.sourceHash !== null &&
+      current.scorecards.some(
+        (item) => item.eventId === eventId && item.sourceHash === photo.sourceHash,
+      );
+    if (duplicate) {
+      throw new ClubError('duplicate-card', 'This photo is already in the event.');
+    }
+    const { id } = photo;
     const card: Scorecard = {
       id,
       eventId,
-      imagePath: persistPhoto(photoUri, id),
+      sourceHash: photo.sourceHash,
+      imagePath: persistPhoto(photo.uri, id),
       status: 'uploaded',
       groupLabel: null,
       attested: null,
@@ -303,6 +325,12 @@ export const localRepository: ClubRepository = {
   },
 
   async saveReview(input) {
+    const current = await load();
+    const reviewed = current.scorecards.find((item) => item.id === input.scorecardId);
+    const event = current.events.find((item) => item.id === reviewed?.eventId);
+    if (event?.status === 'finalized') {
+      throw new ClubError('event-finalized', 'This event is finalized.');
+    }
     await update((state) =>
       replaceCard(state, input.scorecardId, (card) => ({
         ...card,

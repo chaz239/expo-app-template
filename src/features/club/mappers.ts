@@ -100,6 +100,7 @@ export function toScorecard(row: Tables<'scorecards'>, rows: CardRow[]): Scoreca
     id: row.id,
     eventId: row.event_id,
     imagePath: row.image_path,
+    sourceHash: row.source_hash,
     status: oneOf(row.status, CARD_STATUSES, 'uploaded'),
     groupLabel: row.group_label,
     attested: row.attested,

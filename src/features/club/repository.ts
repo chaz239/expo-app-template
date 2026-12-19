@@ -32,6 +32,12 @@ export type ReviewInput = {
   confirm: boolean;
 };
 
+export type CardPhoto = {
+  id: string;
+  uri: string;
+  sourceHash: string | null;
+};
+
 export type ClubRepository = {
   mode: 'remote' | 'demo';
   getOrganization: () => Promise<Organization | null>;
@@ -49,7 +55,7 @@ export type ClubRepository = {
   deleteEvent: (eventId: string) => Promise<void>;
   setEventStatus: (organization: Organization, eventId: string, finalize: boolean) => Promise<void>;
   listScorecards: (eventId: string) => Promise<Scorecard[]>;
-  addScorecard: (organizationId: string, eventId: string, photoUri: string) => Promise<Scorecard>;
+  addScorecard: (organizationId: string, eventId: string, photo: CardPhoto) => Promise<Scorecard>;
   readScorecard: (scorecardId: string) => Promise<void>;
   saveReview: (input: ReviewInput) => Promise<void>;
   deleteScorecard: (scorecard: Scorecard) => Promise<void>;
@@ -62,6 +68,10 @@ export type ClubErrorCode =
   | 'course-in-use'
   | 'limit-reached'
   | 'reader-failed'
+  | 'reader-unavailable'
+  | 'duplicate-card'
+  | 'event-finalized'
+  | 'subscription-required'
   | 'not-found';
 
 export class ClubError extends Error {

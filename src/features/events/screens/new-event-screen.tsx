@@ -18,6 +18,7 @@ import { TextField } from '@/components/ui/text-field';
 import { content } from '@/constants/content';
 import { colors } from '@/constants/theme';
 import { useCourses, useCreateEvent, useOrganization } from '@/features/club/hooks/use-club';
+import { ClubError } from '@/features/club/repository';
 import { parTotal } from '@/features/scoring/totals';
 import { captureEvent } from '@/lib/analytics';
 
@@ -46,7 +47,12 @@ export default function NewEventScreen() {
       const course = courses.find((item) => item.id === courseId);
       captureEvent('event_created', { holes: course?.holes ?? 18 });
       router.replace({ pathname: '/event/[id]', params: { id: event.id } });
-    } catch {
+    } catch (error) {
+      if (error instanceof ClubError && error.code === 'subscription-required') {
+        Alert.alert(content.common.genericErrorTitle, content.event.subscriptionRequired);
+        router.push('/paywall');
+        return;
+      }
       Alert.alert(content.common.genericErrorTitle, content.common.genericErrorBody);
     }
   };

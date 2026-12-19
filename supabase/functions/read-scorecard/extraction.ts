@@ -23,6 +23,8 @@ type PromptContext = {
 
 const MAX_ROWS = 8;
 const MAX_STROKES = 20;
+const DOUBTFUL = 0.5;
+const MAX_OVER_PAR = 6;
 
 export const extractionSchema = {
   type: 'OBJECT',
@@ -83,6 +85,7 @@ export function buildPrompt(context: PromptContext): string {
     'confidence is your probability from 0 to 1 that strokes is exactly right. Use values below 0.8 whenever the digit is ambiguous (1 and 7, 4 and 9, 3 and 8, 5 and 6) or the box is smudged.',
     'out_total, in_total and total are the totals the players wrote on the card, not totals you computed. Use null when a total is not written. For 9-hole cards put the written total in total and use null for out_total and in_total.',
     roster,
+    'Some cards list players in columns instead of rows; still return one entry per player.',
     'Do not invent players, holes or scores.',
   ]
     .filter((line) => line.length > 0)
@@ -153,7 +156,74 @@ function parseRow(value: unknown, holes: number): ExtractedRow | null {
   };
 }
 
-export function parseExtraction(value: unknown, holes: number): Extraction {
+function isImplausible(score: number, holePar: number | undefined): boolean {
+  if (holePar === undefined) {
+    return false;
+  }
+  return score > holePar + MAX_OVER_PAR || (score === 1 && holePar >= 4);
+}
+
+function doubtImplausible(row: ExtractedRow, par: number[]): ExtractedRow {
+  const confidence = row.confidence.map((value, index) => {
+    const score = row.scores[index];
+    return score !== null && score !== undefined && isImplausible(score, par[index])
+      ? Math.min(value, DOUBTFUL)
+      : value;
+  });
+  return { ...row, confidence };
+}
+
+function doubtWeakestHole(confidence: number[], start: number, end: number): number[] {
+  let weakest = start;
+  for (let index = start + 1; index < end; index += 1) {
+    if ((confidence[index] ?? 0) < (confidence[weakest] ?? 0)) {
+      weakest = index;
+    }
+  }
+  return confidence.map((value, index) => (index === weakest ? Math.min(value, DOUBTFUL) : value));
+}
+
+function segmentDisagrees(
+  scores: (number | null)[],
+  start: number,
+  end: number,
+  written: number | null,
+): boolean {
+  if (written === null) {
+    return false;
+  }
+  const segment = scores.slice(start, end);
+  if (segment.some((score) => score === null)) {
+    return false;
+  }
+  return segment.reduce<number>((sum, score) => sum + (score ?? 0), 0) !== written;
+}
+
+export function crossCheckTotals(row: ExtractedRow): ExtractedRow {
+  const holes = row.scores.length;
+  const half = holes === 18 ? 9 : holes;
+  const segments: [number, number, number | null][] =
+    holes === 18
+      ? [
+          [0, half, row.out],
+          [half, holes, row.in],
+        ]
+      : [];
+  let { confidence } = row;
+  let segmentFlagged = false;
+  for (const [start, end, written] of segments) {
+    if (segmentDisagrees(row.scores, start, end, written)) {
+      confidence = doubtWeakestHole(confidence, start, end);
+      segmentFlagged = true;
+    }
+  }
+  if (!segmentFlagged && segmentDisagrees(row.scores, 0, holes, row.total)) {
+    confidence = doubtWeakestHole(confidence, 0, holes);
+  }
+  return { ...row, confidence };
+}
+
+export function parseExtraction(value: unknown, holes: number, par: number[] = []): Extraction {
   if (!isRecord(value)) {
     return { groupLabel: null, attested: null, rows: [] };
   }
@@ -161,7 +231,8 @@ export function parseExtraction(value: unknown, holes: number): Extraction {
   const rows = players
     .map((player: unknown) => parseRow(player, holes))
     .filter((row): row is ExtractedRow => row !== null)
-    .slice(0, MAX_ROWS);
+    .slice(0, MAX_ROWS)
+    .map((row) => crossCheckTotals(doubtImplausible(row, par)));
   const label = text(value.group_label, 40);
   return {
     groupLabel: label.length > 0 ? label : null,

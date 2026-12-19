@@ -97,3 +97,29 @@ export function matchPlayer(read: string, roster: readonly Player[]): NameMatch 
   }
   return best;
 }
+
+const NAME_SUFFIXES = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv']);
+
+export type SplitName = {
+  first: string;
+  last: string;
+};
+
+export function splitName(value: string): SplitName {
+  const trimmed = value.trim().replaceAll(/\s+/gu, ' ');
+  if (trimmed.includes(',')) {
+    const [last = '', ...rest] = trimmed.split(',');
+    return { first: rest.join(',').trim(), last: last.trim() };
+  }
+  const parts = trimmed.split(' ').filter((part) => part.length > 0);
+  if (parts.length <= 1) {
+    return { first: parts[0] ?? '', last: '' };
+  }
+  const lastPart = parts.at(-1) ?? '';
+  const keepsSuffix = NAME_SUFFIXES.has(lastPart.toLowerCase()) && parts.length > 2;
+  const lastCount = keepsSuffix ? 2 : 1;
+  return {
+    first: parts.slice(0, -lastCount).join(' '),
+    last: parts.slice(-lastCount).join(' '),
+  };
+}

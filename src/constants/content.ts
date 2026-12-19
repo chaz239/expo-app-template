@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui/icon';
+import type { ExportFormat } from '@/features/scoring/exports';
 import type { OrganizationKind, ScorecardStatus, ScoringSoftware } from '@/features/scoring/types';
 import type { IssueKind } from '@/features/scoring/validation';
 
@@ -369,6 +370,11 @@ export const content = {
         body: 'One row per player. Opens in Excel and imports into league tools that take a CSV.',
         symbol: 'tablecells',
       },
+      'golf-league-tracker': {
+        title: 'Golf League Tracker import',
+        body: 'First and last name in separate columns plus hole scores, ready for Import Scores. Player names must match your Golf League Tracker roster exactly.',
+        symbol: 'square.and.arrow.down',
+      },
       'enter-scores': {
         title: 'Enter Scores sheet',
         body: 'Card by card, in the order players are grouped, for keying into Golf Genius or BlueGolf.',
@@ -376,10 +382,10 @@ export const content = {
       },
       'handicap-posting': {
         title: 'Handicap posting sheet',
-        body: 'GHIN number, adjusted gross score and score differential for each player.',
+        body: 'GHIN number, adjusted gross score and score differential for each player. Nine hole rounds show the official nine hole differential; GHIN converts it to an 18 hole value when you post.',
         symbol: 'figure.golf',
       },
-    } satisfies Record<string, { title: string; body: string; symbol: IconName }>,
+    } satisfies Record<ExportFormat, { title: string; body: string; symbol: IconName }>,
     finalize: 'Mark event exported',
     finalizeTitle: 'Mark this event exported?',
     finalizeBodyDelete:

@@ -277,7 +277,7 @@ Deno.serve(async (request) => {
     const startedAt = Date.now();
     const photo = await downloadPhoto(supabase, context.imagePath);
     const raw = await callGemini(apiKey, model, photo, context);
-    const extraction = parseExtraction(raw, context.holes);
+    const extraction = parseExtraction(raw, context.holes, context.par);
     if (extraction.rows.length === 0) {
       throw new ReadError('no players found on the card', 422);
     }

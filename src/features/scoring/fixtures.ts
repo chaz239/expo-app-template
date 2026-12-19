@@ -12,6 +12,17 @@ export const course18: Course = {
   slope: 128,
 };
 
+export const course9: Course = {
+  id: 'course-9',
+  name: 'Maple Moor Executive',
+  teeName: 'White',
+  holes: 9,
+  par: [4, 4, 3, 5, 4, 4, 3, 4, 5],
+  strokeIndex: [4, 6, 9, 1, 5, 2, 8, 7, 3],
+  courseRating: 35.6,
+  slope: 124,
+};
+
 export function cardRow(overrides: Partial<CardRow> = {}): CardRow {
   const scores = overrides.scores ?? course18.par.map((par) => par + 1);
   return {

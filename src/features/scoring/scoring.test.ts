@@ -4,7 +4,7 @@ import { isStrokeIndexValid } from './course-defaults';
 import { toCsv } from './csv';
 import { demoReading } from './demo-reading';
 import { buildExport } from './exports';
-import { cardRow, course18 } from './fixtures';
+import { cardRow, course18, course9 } from './fixtures';
 import {
   adjustedGrossScore,
   courseHandicap,
@@ -13,7 +13,7 @@ import {
   strokesReceived,
 } from './handicap';
 import { buildLeaderboard } from './leaderboard';
-import { matchPlayer, nameScore } from './names';
+import { matchPlayer, nameScore, splitName } from './names';
 import { parTotal, rowTotals } from './totals';
 import type { Player } from './types';
 import { blocksConfirmation, countCorrections, validateRow } from './validation';
@@ -75,8 +75,30 @@ describe('world handicap system', () => {
     expect(scoreDifferential(85, course18)).toBe(12.1);
   });
 
-  test('nine hole rounds produce no differential', () => {
-    expect(scoreDifferential(40, { ...course18, holes: 9 })).toBeNull();
+  test('nine hole course handicap uses half the index and the nine hole rating', () => {
+    const nine = { ...course9, courseRating: 35.6, slope: 124 };
+    expect(courseHandicap(12.4, nine)).toBe(6);
+    expect(courseHandicap(1.3, nine)).toBe(0);
+    expect(courseHandicap(25.1, nine)).toBe(13);
+  });
+
+  test('nine hole rounds produce the official nine hole differential', () => {
+    const nine = { ...course9, courseRating: 35.6, slope: 124 };
+    expect(scoreDifferential(44, nine)).toBe(7.7);
+    expect(scoreDifferential(44, nine, 2)).toBe(6.7);
+    expect(scoreDifferential(85, course18, 1)).toBe(11.2);
+  });
+
+  test('nine hole adjusted gross caps with the nine hole course handicap', () => {
+    const nine = { ...course9, courseRating: 35.6, slope: 124 };
+    const scores = nine.par.map((par) => par + 1);
+    scores[0] = 12;
+    expect(strokesReceived(6, 4, 9)).toBe(1);
+    expect(adjustedGrossScore(scores, nine, courseHandicap(12.4, nine))).toBe(47);
+  });
+
+  test('without a rating there is no differential', () => {
+    expect(scoreDifferential(40, { ...course18, slope: null })).toBeNull();
   });
 });
 
@@ -212,8 +234,25 @@ describe('exports', () => {
     const file = buildExport('handicap-posting', { event, course: course18, roster, entries });
     const [, first] = file.body.split('\r\n');
     expect(first).toBe(
-      'Patricia Kim,1234567,2027-06-08,Maple Moor,White,18,71.3,128,12.4,13,90,90,16.5',
+      'Patricia Kim,1234567,2027-06-08,Maple Moor,White,18,71.3,128,12.4,13,90,90,16.5,18-hole',
     );
+  });
+
+  test('golf league tracker import has separate first and last names', () => {
+    const file = buildExport('golf-league-tracker', { event, course: course18, roster, entries });
+    const [header, first] = file.body.split('\r\n');
+    expect(header?.startsWith('First Name,Last Name,Date,Course,Tee,Holes,H1,')).toBe(true);
+    expect(header?.endsWith(',H18,Gross')).toBe(true);
+    expect(first?.startsWith('Patricia,Kim,2027-06-08,Maple Moor,White,18,5,5,4,6')).toBe(true);
+    expect(first?.endsWith(',90')).toBe(true);
+  });
+
+  test('names split for league imports', () => {
+    expect(splitName('Patricia Kim')).toEqual({ first: 'Patricia', last: 'Kim' });
+    expect(splitName('Kim, Patricia')).toEqual({ first: 'Patricia', last: 'Kim' });
+    expect(splitName('Mary Ann  van Dyke')).toEqual({ first: 'Mary Ann van', last: 'Dyke' });
+    expect(splitName('Sam Okafor Jr.')).toEqual({ first: 'Sam', last: 'Okafor Jr.' });
+    expect(splitName('Cher')).toEqual({ first: 'Cher', last: '' });
   });
 
   test('enter scores sheet numbers cards and players', () => {

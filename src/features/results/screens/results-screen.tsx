@@ -16,14 +16,27 @@ import { buildExport } from '@/features/scoring/exports';
 import type { ExportFormat } from '@/features/scoring/exports';
 import { buildLeaderboard } from '@/features/scoring/leaderboard';
 import type { ConfirmedEntry } from '@/features/scoring/leaderboard';
-import type { Scorecard } from '@/features/scoring/types';
+import type { Scorecard, ScoringSoftware } from '@/features/scoring/types';
 import { captureEvent } from '@/lib/analytics';
 
 import { shareExport } from '../share';
 
 type Mode = 'gross' | 'net';
 
-const FORMATS: readonly ExportFormat[] = ['hole-by-hole', 'enter-scores', 'handicap-posting'];
+const FORMATS: readonly ExportFormat[] = [
+  'hole-by-hole',
+  'golf-league-tracker',
+  'enter-scores',
+  'handicap-posting',
+];
+
+function formatsFor(software: ScoringSoftware): ExportFormat[] {
+  const preferred: ExportFormat | null =
+    software === 'golf-league-tracker' ? 'golf-league-tracker' : null;
+  return preferred
+    ? [preferred, ...FORMATS.filter((format) => format !== preferred)]
+    : [...FORMATS];
+}
 
 function confirmedEntries(scorecards: readonly Scorecard[]): ConfirmedEntry[] {
   return scorecards.flatMap((card, cardOrder) =>
@@ -142,7 +155,7 @@ export default function ResultsScreen() {
         {entries.length > 0 ? (
           <>
             <Text style={styles.section}>{content.results.exportTitle}</Text>
-            {FORMATS.map((format) => (
+            {formatsFor(organization.scoringSoftware).map((format) => (
               <ListCard
                 key={format}
                 title={content.results.formats[format].title}

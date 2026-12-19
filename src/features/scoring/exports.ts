@@ -2,10 +2,15 @@ import { toCsv } from './csv';
 import type { CsvCell } from './csv';
 import { adjustedGrossScore, courseHandicap, scoreDifferential } from './handicap';
 import type { ConfirmedEntry } from './leaderboard';
+import { splitName } from './names';
 import { rowTotals } from './totals';
 import type { Course, GolfEvent, Player } from './types';
 
-export type ExportFormat = 'hole-by-hole' | 'enter-scores' | 'handicap-posting';
+export type ExportFormat =
+  | 'hole-by-hole'
+  | 'golf-league-tracker'
+  | 'enter-scores'
+  | 'handicap-posting';
 
 export type ExportInput = {
   event: GolfEvent;
@@ -74,6 +79,34 @@ function holeByHole({ event, course, roster, entries }: ExportInput): string {
   return toCsv([header, ...rows]);
 }
 
+function golfLeagueTracker({ event, course, roster, entries }: ExportInput): string {
+  const header: CsvCell[] = [
+    'First Name',
+    'Last Name',
+    'Date',
+    'Course',
+    'Tee',
+    'Holes',
+    ...holeHeaders(course.holes),
+    'Gross',
+  ];
+  const rows = ordered(entries).map((entry) => {
+    const player = playerOf(entry, roster);
+    const name = splitName(player?.name ?? entry.row.nameAsRead);
+    return [
+      name.first,
+      name.last,
+      event.date,
+      course.name,
+      course.teeName,
+      course.holes,
+      ...entry.row.scores.slice(0, course.holes),
+      rowTotals(entry.row.scores, course.holes).gross,
+    ];
+  });
+  return toCsv([header, ...rows]);
+}
+
 function enterScores({ course, roster, entries }: ExportInput): string {
   const header: CsvCell[] = [
     'Card',
@@ -112,6 +145,7 @@ function handicapPosting({ event, course, roster, entries }: ExportInput): strin
     'Gross',
     'Adjusted Gross',
     'Score Differential',
+    'Differential Basis',
   ];
   const rows = ordered(entries).map((entry) => {
     const player = playerOf(entry, roster);
@@ -132,6 +166,7 @@ function handicapPosting({ event, course, roster, entries }: ExportInput): strin
       rowTotals(entry.row.scores, course.holes).gross,
       adjusted,
       adjusted === null ? null : scoreDifferential(adjusted, course),
+      course.holes === 9 ? '9-hole' : '18-hole',
     ];
   });
   return toCsv([header, ...rows]);
@@ -139,6 +174,7 @@ function handicapPosting({ event, course, roster, entries }: ExportInput): strin
 
 const builders: Record<ExportFormat, (input: ExportInput) => string> = {
   'hole-by-hole': holeByHole,
+  'golf-league-tracker': golfLeagueTracker,
   'enter-scores': enterScores,
   'handicap-posting': handicapPosting,
 };

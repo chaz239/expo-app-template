@@ -75,10 +75,11 @@ export function scoreDifferential(
   course: Course,
   playingConditions = 0,
 ): number | null {
-  if (course.holes !== 18 || course.slope === null || course.courseRating === null) {
+  if (course.slope === null || course.courseRating === null) {
     return null;
   }
+  const conditions = course.holes === 9 ? playingConditions * 0.5 : playingConditions;
   return roundToTenth(
-    (STANDARD_SLOPE / course.slope) * (adjustedGross - course.courseRating - playingConditions),
+    (STANDARD_SLOPE / course.slope) * (adjustedGross - course.courseRating - conditions),
   );
 }

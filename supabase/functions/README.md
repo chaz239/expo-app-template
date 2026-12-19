@@ -45,6 +45,19 @@ bunx supabase functions deploy delete-account
 The function uses the `SUPABASE_SERVICE_ROLE_KEY` that Supabase injects into every function; it
 never reaches the app.
 
+## revenuecat-webhook
+
+Receives RevenueCat webhooks and records whether each Supabase user holds the entitlement. It never
+trusts the webhook body for the entitlement itself: it checks the shared `Authorization` secret,
+collects the Supabase user ids in the event (including transfers and aliases), then asks
+RevenueCat's REST API (`GET /v1/subscribers/{id}`) for the current state and upserts
+`subscriber_entitlements` with the service role. Billing grace periods count as active, lifetime
+purchases have no expiry. A RevenueCat outage returns 502 so RevenueCat retries.
+
+Secrets: `REVENUECAT_SECRET_KEY` (secret API key), `REVENUECAT_WEBHOOK_AUTH` (the exact
+Authorization header value configured in RevenueCat), optional `REVENUECAT_ENTITLEMENT` (default
+`pro`). Deploy with `--no-verify-jwt`; `supabase/config.toml` sets the same for local serving.
+
 ## secure-call
 
 `secure-call` is the reference pattern for anything the app must not do from the client: hold a paid

@@ -55,6 +55,7 @@ export type AnalyticsEvents = {
   player_saved: { has_ghin: boolean; has_index: boolean };
   event_created: { holes: number };
   event_gate_hit: { events: number };
+  ai_consent: { agreed: boolean };
   card_captured: { source: 'camera' | 'library' };
   card_read: { duration_ms: number };
   card_read_failed: { reason: string };

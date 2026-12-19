@@ -20,6 +20,7 @@ import { PrimaryCTA } from '@/components/ui/primary-cta';
 import { HeaderButton, ScreenHeader } from '@/components/ui/screen-header';
 import { content } from '@/constants/content';
 import { colors } from '@/constants/theme';
+import { withAiConsent } from '@/features/capture/consent';
 import { submitPhotos, useIntake } from '@/features/capture/intake';
 import {
   useDeleteEvent,
@@ -142,6 +143,10 @@ export default function EventScreen() {
     ]);
   };
 
+  const openCamera = async () => {
+    await withAiConsent(() => router.push({ pathname: '/event/[id]/capture', params: { id } }));
+  };
+
   const importPhotos = async () => {
     if (!organization) {
       return;
@@ -239,13 +244,17 @@ export default function EventScreen() {
           <View style={styles.actions}>
             <PrimaryCTA
               title={content.event.scan}
-              onPress={() => router.push({ pathname: '/event/[id]/capture', params: { id } })}
+              onPress={() => {
+                void openCamera();
+              }}
             />
             <PrimaryCTA
               title={content.event.import}
               variant="ghost"
               onPress={() => {
-                void importPhotos();
+                void withAiConsent(() => {
+                  void runInBackground(importPhotos());
+                });
               }}
             />
           </View>

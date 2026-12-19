@@ -8,6 +8,57 @@ Copy this file into your app, work down it, and record decisions inline. If an i
 (no subscription, no analytics), write "n/a" and why, rather than deleting the row; the next person
 will ask.
 
+## ScoreDesk status (December 2026)
+
+Done in code:
+
+- [x] Camera and photo library permission strings say exactly why (`app.json`)
+- [x] In-app account deletion from Settings and from the paywall, through the `delete-account` edge
+      function, which also removes every stored card photo of the clubs the user owns
+- [x] Explicit consent before card photos go to Google Gemini (guideline 5.1.2(i) requires
+      disclosure and permission before personal data is shared with a third-party AI). Shown once
+      per device, reset on sign-out, skipped in demo mode where nothing leaves the device
+- [x] Sign in with Apple offered alongside Google (guideline 4.8)
+- [x] Subscription state is checked on the server from RevenueCat's API, not trusted from the app
+- [x] Demo mode runs fully with an empty `.env`, so review never dead-ends on a missing backend
+
+Blocking submission, owner action needed:
+
+- [ ] Replace `com.example.scoredesk` in `app.json` (iOS and Android) before the first upload
+- [ ] Replace `https://example.com/privacy`, `/terms` and `support@example.com` in
+      `src/constants/brand.ts` with hosted pages. The privacy policy must name Supabase (data and
+      photo storage), Google Gemini (card reading), RevenueCat (subscriptions) and PostHog
+      (analytics, if enabled), and say that card photos contain players' names and handwriting
+- [ ] Replace the template app icon, splash and Android adaptive icon assets with ScoreDesk art
+- [ ] App Privacy labels: Name and Email (account), Photos (user content: card photos), User ID,
+      Purchase History, Product Interaction (if PostHog is on). None used for tracking
+- [ ] Google Play Data safety form with the same answers, plus a **web page where users can request
+      account deletion** (Play requires a URL, not only the in-app path)
+- [ ] Subscription products created in App Store Connect and Play Console and attached to the
+      RevenueCat `pro` entitlement
+- [ ] Gemini API on a paid tier, or confirm the free tier's data-use terms are acceptable for
+      players' names. Check Google's current terms before launch
+- [ ] Review notes (section 5) filled in with the draft below
+
+Draft review notes:
+
+> ScoreDesk reads photographed golf scorecards for club and league organizers. The organizer
+> photographs signed cards, the app reads the hole-by-hole scores with AI, the organizer checks
+> every flagged score, and the results export as CSV for league software and handicap posting.
+>
+> The camera does not work on a simulator; use "Choose photos" with the attached sample card.
+>
+> Sign-in: Sign in with Apple or Google self-provisions an account, so no demo login is needed.
+>
+> Testing the core flow: 1. Sign in. 2. Create a club (any name). 3. Courses: Add a course (Save
+> with defaults). 4. Events: New event, Create. 5. Choose photos and pick the sample card, then
+> agree to the card reading notice. 6. Open the card, fix any amber hole, Confirm. 7. Results and
+> export: share any CSV.
+>
+> Subscription: [trial and terms]. Restore is on the paywall.
+>
+> Account deletion: Settings, Delete account (also on the paywall).
+
 ## 1. Legal pages to host
 
 Three pages must be reachable at real URLs before you can fill in App Store Connect. A single static
@@ -221,12 +272,14 @@ sits **behind** the entitlement gate in `src/app/(tabs)/_layout.tsx`. A signed-i
 therefore never reach a Delete account row that only exists in Settings.
 
 This template already handles it: the paywall renders a **Delete account** link in its legal row
-whenever a Supabase session exists, running the same confirm dialog and `delete_current_user` RPC as
-Settings and returning to `/` afterwards.
+whenever a Supabase session exists, running the same confirm dialog and `delete-account` edge
+function as Settings and returning to `/` afterwards. The old `delete_current_user` RPC is revoked
+(it could not remove storage objects).
 
 - [ ] Verify by hand: sign in, do not subscribe, and delete the account from the paywall
-- [ ] Confirm `delete_current_user` really removes the row and the auth user (see
-      `supabase/migrations/0001_init.sql`), and that dependent rows cascade
+- [ ] Confirm in the Supabase dashboard that the auth user, the clubs they created and every photo
+      under those clubs in the `scorecards` bucket are gone (`supabase/tests/rls.test.sql` covers
+      the database side)
 - [ ] If you move or restyle the paywall legal row, do not drop that link
 - [ ] Keep the paywall dismissible or otherwise non-dead-ending: if fetching offerings fails, the
       user must get an error and a retry, never an infinite spinner behind a disabled CTA
@@ -252,9 +305,9 @@ frameworks).
 ## 8. Before every submission
 
 ```bash
-bun run typecheck
-bun run lint
-bun run format:check
+bun run check
+DENO_NO_PACKAGE_JSON=1 deno test supabase/functions
+bash supabase/tests/run.sh
 ```
 
 - [ ] Rebuild native if anything in `app.json`, `plugins/`, entitlements or the icons changed:

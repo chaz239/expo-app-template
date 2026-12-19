@@ -5,6 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
 import { hasSupabase } from '@/constants/config';
+import { withdrawAiConsent } from '@/features/capture/consent';
 import { useOnboarding } from '@/features/onboarding/store';
 import { queryClient } from '@/lib/query-client';
 import { setOnboardingComplete } from '@/lib/storage';
@@ -108,6 +109,7 @@ export async function signInWithGoogle(): Promise<void> {
 export async function clearLocalUserState(): Promise<void> {
   useOnboarding.getState().reset();
   await attempt(setOnboardingComplete(false));
+  await attempt(withdrawAiConsent());
   queryClient.clear();
 }
 

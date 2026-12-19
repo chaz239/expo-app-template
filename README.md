@@ -85,6 +85,12 @@ placeholder prices in `src/constants/brand.ts` (249.99 USD a year, 39.99 USD a m
 trial) are only shown when RevenueCat is not configured. Real prices come from your RevenueCat
 offering. The entitlement id defaults to `pro`.
 
+The app-side gate is a convenience. The real limit is enforced in the database: a trigger on
+`events` refuses a club's event beyond `billing_settings.free_events` unless a member has an active
+row in `subscriber_entitlements`, which only the `revenuecat-webhook` edge function writes, using
+RevenueCat's REST API as the source of truth. Enforcement ships **off**
+(`billing_settings.enforce_event_limit = false`); turn it on once the webhook is delivering.
+
 ## Setup
 
 ```bash
@@ -119,6 +125,10 @@ The camera, photo library, Liquid Glass and RevenueCat need a development build,
    (10 MB, JPEG only) with policies keyed on the club id in the object path; and the RPCs
    `create_organization`, `join_organization`, `consume_scan_quota` and `save_card_review` (saves
    a reviewed card atomically).
+   `20261220090000_hardening.sql` limits which club columns members can update, adds
+   `rotate_invite_code` (owners only), a per-event photo fingerprint that blocks duplicate cards,
+   locks finalized events against new or changed cards, adds the server-side event limit and
+   removes an owner's clubs when their account is deleted.
 
 3. Turn on Apple and Google under Authentication, Providers, and add `scoredesk://` and
    `scoredesk://**` under Authentication, URL Configuration, Redirect URLs. The scheme must match
@@ -153,6 +163,18 @@ Create an iOS app and an entitlement (default id `pro`) with a yearly and a mont
 offering, then set `EXPO_PUBLIC_REVENUECAT_IOS_KEY`. Purchases only work on a real device with a
 `development-device` build and a StoreKit configuration or sandbox tester.
 `scripts/setup-revenuecat.sh` can create the project resources.
+
+For server-side enforcement, deploy the webhook and point RevenueCat at it:
+
+```bash
+bunx supabase secrets set REVENUECAT_SECRET_KEY=sk_... REVENUECAT_WEBHOOK_AUTH="Bearer <random>"
+bunx supabase functions deploy revenuecat-webhook --no-verify-jwt
+bunx supabase functions deploy delete-account
+```
+
+In RevenueCat, Integrations, Webhooks: URL
+`https://YOUR-PROJECT.supabase.co/functions/v1/revenuecat-webhook`, Authorization header equal to
+`REVENUECAT_WEBHOOK_AUTH`.
 
 ### 4. PostHog
 
@@ -203,7 +225,10 @@ src/features/courses/       course list and editor
 src/features/players/       roster list and editor
 src/features/onboarding/    welcome, three questions, sign-in, club setup, paywall
 supabase/migrations/        schema, RLS, storage, RPCs
-supabase/functions/         read-scorecard (Gemini) and secure-call (reference pattern)
+supabase/functions/         read-scorecard (Gemini), delete-account, revenuecat-webhook,
+                            secure-call (reference pattern)
+supabase/tests/             database tests: RLS, storage, cross-club isolation, deletion, limits
+docs/                       integrations research, native testing and release
 ```
 
 ## Checks
@@ -213,7 +238,18 @@ bun run check    # typecheck, lint, format check, knip and the scoring tests, as
 bun run test     # bun test src
 ```
 
-CI also type-checks, lints and tests the edge functions with Deno.
+CI also type-checks, lints and tests the edge functions with Deno, and runs every migration plus
+`supabase/tests/rls.test.sql` against a Postgres 16 service. Locally, with any Postgres you can
+throw away:
+
+```bash
+DENO_NO_PACKAGE_JSON=1 deno test supabase/functions
+PGHOST=localhost PGUSER=postgres bash supabase/tests/run.sh
+```
+
+See [`docs/native-testing-and-release.md`](./docs/native-testing-and-release.md) for device testing
+and builds, and [`docs/integrations.md`](./docs/integrations.md) for Golf League Tracker, Golf
+Genius and GHIN.
 
 ## Credits
 

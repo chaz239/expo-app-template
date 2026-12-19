@@ -299,6 +299,11 @@ export const content = {
   },
 
   capture: {
+    aiConsentTitle: 'Card photos are read by Google Gemini',
+    aiConsentBody:
+      'To read scores, ScoreDesk sends each card photo, with the hole count, par and your roster names, to Google’s Gemini AI service. Photos stay in your club’s private storage and are deleted when you mark an event exported, unless your club keeps them. You check every score before it counts.',
+    aiConsentAgree: 'Agree and continue',
+    aiConsentDecline: 'Not now',
     title: 'Photograph cards',
     hint: 'Fill the frame with one card',
     taken: (count: number) => `${count} taken`,

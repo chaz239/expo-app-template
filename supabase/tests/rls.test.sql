@@ -69,6 +69,15 @@ select tests.expect_failure(
   'insert into storage.objects (bucket_id, name) values (''scorecards'', ''not-a-uuid/y.jpg'')',
   'cannot upload outside a club folder');
 select tests.expect((select count(*) from public.organizations) = 1, 'outsider sees only their own club');
+delete from storage.objects where bucket_id = 'scorecards';
+update storage.objects set name = 'stolen.jpg' where bucket_id = 'scorecards';
+delete from public.card_rows;
+update public.scorecards set status = 'confirmed';
+reset role;
+select tests.expect((select count(*) from storage.objects where name like :'org' || '/%') = 1, 'outsider cannot delete or rename another club''s photos');
+select tests.expect((select count(*) from public.card_rows) = 1, 'outsider cannot delete another club''s scores');
+set role authenticated;
+set request.jwt.claim.sub = :'outsider';
 
 \echo '--- staff join with the invite code'
 set request.jwt.claim.sub = :'staff';

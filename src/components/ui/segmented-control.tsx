@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/theme';
 
+const SEGMENT_SLOP = { top: 3, bottom: 3 };
+
 export function SegmentedControl<T extends string | number>({
   options,
   value,
@@ -22,6 +24,7 @@ export function SegmentedControl<T extends string | number>({
             accessibilityRole="tab"
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
+            hitSlop={SEGMENT_SLOP}
             style={[styles.segment, selected ? styles.selected : null]}
           >
             <Text style={[styles.label, selected ? styles.labelSelected : null]}>
@@ -43,9 +46,11 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
+    minHeight: 38,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   selected: {
     backgroundColor: colors.white,

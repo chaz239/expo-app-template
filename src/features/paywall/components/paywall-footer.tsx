@@ -10,6 +10,8 @@ import { runInBackground } from '@/lib/tasks';
 import type { OfferPricing, PlanKey, StandardPricing } from './paywall-pricing';
 import { PlanOption } from './plan-option';
 
+const LINK_SLOP = { top: 15, bottom: 15, left: 8, right: 8 };
+
 function openUrl(url: string): void {
   void runInBackground(Linking.openURL(url));
 }
@@ -23,13 +25,17 @@ function LegalRow({
 }) {
   return (
     <View style={styles.legalRow}>
-      <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openUrl(brand.legal.termsUrl)}>
+      <Pressable
+        accessibilityRole="link"
+        hitSlop={LINK_SLOP}
+        onPress={() => openUrl(brand.legal.termsUrl)}
+      >
         <Text style={styles.legalLink}>{content.paywall.termsLabel}</Text>
       </Pressable>
       <Text style={styles.legalDivider}>·</Text>
       <Pressable
         accessibilityRole="link"
-        hitSlop={8}
+        hitSlop={LINK_SLOP}
         onPress={() => openUrl(brand.legal.privacyUrl)}
       >
         <Text style={styles.legalLink}>{content.paywall.privacyLabel}</Text>
@@ -37,7 +43,7 @@ function LegalRow({
       {canDeleteAccount ? (
         <>
           <Text style={styles.legalDivider}>·</Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={onDeleteAccount}>
+          <Pressable accessibilityRole="button" hitSlop={LINK_SLOP} onPress={onDeleteAccount}>
             <Text style={styles.legalLink}>{content.paywall.deleteAccount}</Text>
           </Pressable>
         </>
@@ -88,7 +94,7 @@ function PriceSection({
         <Pressable
           accessibilityRole="button"
           disabled={pricesFetching}
-          hitSlop={8}
+          hitSlop={LINK_SLOP}
           onPress={onRetry}
         >
           <Text style={[styles.priceRetry, pricesFetching ? styles.priceRetryBusy : null]}>

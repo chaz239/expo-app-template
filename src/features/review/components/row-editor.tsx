@@ -241,6 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playerRow: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

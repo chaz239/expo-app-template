@@ -10,16 +10,16 @@ step and need the owner's approval.
 
 ## 0. One-time setup (owner)
 
-| What                                  | Where                                                | Needed for                                              |
-| ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------- |
-| Replace `com.example.scoredesk`       | `app.json` `ios.bundleIdentifier`, `android.package` | Every store build. Cannot change after the first upload |
-| Expo account and `eas init`           | `eas.json`, `app.json` `extra.eas.projectId`         | Cloud builds                                            |
-| Apple Developer Program membership    | developer.apple.com                                  | Device builds, TestFlight                               |
-| Google Play Console account           | play.google.com/console                              | Android testing tracks                                  |
-| Supabase project                      | supabase.com                                         | Real sign-in, storage, card reading                     |
-| Gemini API key                        | Google AI Studio                                     | Card reading (edge function secret)                     |
-| RevenueCat project and store products | app.revenuecat.com                                   | Subscriptions                                           |
-| Legal URLs                            | `src/constants/brand.ts`                             | Store listings, paywall                                 |
+| What                                  | Where                                                             | Needed for                                              |
+| ------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| Register `com.scoredesk.app`          | Apple Developer (Identifiers) and Play Console; set in `app.json` | Every store build. Cannot change after the first upload |
+| Expo account and `eas init`           | `eas.json`, `app.json` `extra.eas.projectId`                      | Cloud builds                                            |
+| Apple Developer Program membership    | developer.apple.com                                               | Device builds, TestFlight                               |
+| Google Play Console account           | play.google.com/console                                           | Android testing tracks                                  |
+| Supabase project                      | supabase.com                                                      | Real sign-in, storage, card reading                     |
+| Gemini API key                        | Google AI Studio                                                  | Card reading (edge function secret)                     |
+| RevenueCat project and store products | app.revenuecat.com                                                | Subscriptions                                           |
+| Legal URLs                            | `src/constants/brand.ts`                                          | Store listings, paywall                                 |
 
 ## 1. Backend (staging project first)
 

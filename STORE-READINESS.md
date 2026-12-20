@@ -24,16 +24,18 @@ Done in code:
 
 Blocking submission, owner action needed:
 
-- [ ] Replace `com.example.scoredesk` in `app.json` (iOS and Android) before the first upload
-- [ ] Replace `https://example.com/privacy`, `/terms` and `support@example.com` in
-      `src/constants/brand.ts` with hosted pages. The privacy policy must name Supabase (data and
-      photo storage), Google Gemini (card reading), RevenueCat (subscriptions) and PostHog
-      (analytics, if enabled), and say that card photos contain players' names and handwriting
+- [x] App id set to `com.scoredesk.app` (iOS and Android). Register it in Apple Developer and
+      Play Console; it cannot change after the first upload
+- [x] Privacy policy, terms, support page and Google Play account deletion page drafted in
+      `site/` (see `site/README.md`)
+- [ ] Fill the `[[...]]` placeholders in `site/`, have the policy and terms reviewed, host the
+      pages, then replace the `example.com` URLs and `support@example.com` in
+      `src/constants/brand.ts`
 - [ ] Replace the template app icon, splash and Android adaptive icon assets with ScoreDesk art
 - [ ] App Privacy labels: Name and Email (account), Photos (user content: card photos), User ID,
       Purchase History, Product Interaction (if PostHog is on). None used for tracking
-- [ ] Google Play Data safety form with the same answers, plus a **web page where users can request
-      account deletion** (Play requires a URL, not only the in-app path)
+- [ ] Google Play Data safety form with the same answers, and the hosted
+      `site/delete-account.html` URL as the account deletion link
 - [ ] Subscription products created in App Store Connect and Play Console and attached to the
       RevenueCat `pro` entitlement
 - [ ] Gemini API on a paid tier, or confirm the free tier's data-use terms are acceptable for

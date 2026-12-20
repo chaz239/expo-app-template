@@ -195,8 +195,8 @@ eas build -p ios --profile production
 ```
 
 Set the `EXPO_PUBLIC_*` values as EAS environment variables (`scripts/setup-eas-env.sh` copies
-them from `.env`). Replace the `com.example.scoredesk` bundle id before configuring Apple sign-in or
-in-app purchases. Work through [`STORE-READINESS.md`](./STORE-READINESS.md) before submitting.
+them from `.env`). The app id is `com.scoredesk.app` on both platforms. Register it in App Store Connect and Play
+Console before configuring Apple sign-in or in-app purchases; it cannot change after the first upload. Work through [`STORE-READINESS.md`](./STORE-READINESS.md) before submitting.
 
 ## Privacy
 

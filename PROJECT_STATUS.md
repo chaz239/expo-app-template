@@ -64,7 +64,9 @@ import.
 1. **GitHub access** for pushing this branch (see above).
 2. Credentials for a staging Supabase project, a Gemini API key, RevenueCat keys, and an Expo
    account for device builds. No production deploys, purchases or merges without approval.
-3. Store identity: bundle id, legal URLs, icons, privacy labels (see `STORE-READINESS.md`).
+3. Store identity: app id is now `com.scoredesk.app`; legal pages are drafted in `site/` with
+   marked placeholders to fill, review and host; icons and privacy labels remain (see
+   `STORE-READINESS.md`).
 
 ## Next milestone
 

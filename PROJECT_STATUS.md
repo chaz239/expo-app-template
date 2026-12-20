@@ -1,18 +1,18 @@
-# ScoreDesk project status
+# RoundSnap project status
 
-Recovery checkpoint. Read this first when resuming work. Updated 2026-12-19.
+Recovery checkpoint. Read this first when resuming work. Updated 2026-12-20.
 
 ## Where the code is
 
 - Branch: `claude/zen-noether-jxvc7o`, based on `main` at `2e06a01`.
-- The branch is **not on GitHub yet**. Every push from the cloud workspace has returned HTTP 403
-  ("Claude doesn't have GitHub access to chaz239/expo-app-template"). The owner needs to reconnect
-  GitHub for Claude or install the Claude GitHub App on the repository, then push again.
-- Until then the work lives in local commits plus a git bundle (`scoredesk.bundle`). To restore it
-  into any clone:
+- Pushed to GitHub: https://github.com/chaz239/expo-app-template/tree/claude/zen-noether-jxvc7o
+  (not merged; no pull request yet).
+- The app was renamed from ScoreDesk to RoundSnap. App id `app.roundsnap`, URL scheme
+  `roundsnap://`, Expo slug `roundsnap`.
+- A git bundle backup (`roundsnap.bundle`) is kept as well. To restore into any clone:
 
   ```bash
-  git fetch /path/to/scoredesk.bundle claude/zen-noether-jxvc7o:claude/zen-noether-jxvc7o
+  git fetch /path/to/roundsnap.bundle claude/zen-noether-jxvc7o:claude/zen-noether-jxvc7o
   git checkout claude/zen-noether-jxvc7o
   ```
 
@@ -20,12 +20,14 @@ Recovery checkpoint. Read this first when resuming work. Updated 2026-12-19.
 
 | Commit    | Milestone                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------- |
-| `6756b88` | Phase 1: ScoreDesk on the Expo template (capture, Gemini reading, review, results, exports)  |
+| `6756b88` | Phase 1: RoundSnap on the Expo template (capture, Gemini reading, review, results, exports)  |
 | `5d55964` | Account deletion removes photos; club isolation, billing guards, database test suite in CI   |
 | `c1af803` | Offline-safe card intake: persisted queue, idempotent uploads, retries, duplicate prevention |
 | `36c76db` | Totals cross-check in the reader, 9-hole differentials, Golf League Tracker export           |
 | `20930ba` | AI processing consent, integrations research, native testing and release docs                |
-| latest    | Touch target fixes, storage isolation tests, this file                                       |
+| `babdc2d` | Touch target fixes, storage isolation tests, this file                                       |
+| `e63d7c7` | App id and draft legal, terms and account deletion pages in `site/`                          |
+| latest    | Renamed to RoundSnap (`app.roundsnap`), legal pages filled with the owner's answers          |
 
 ## Phase 2 status
 
@@ -44,7 +46,7 @@ Recovery checkpoint. Read this first when resuming work. Updated 2026-12-19.
 | RLS, storage, cross-club audit           | Done       | 38 assertions in `supabase/tests/rls.test.sql`, run in CI against Postgres 16                  |
 | Visual and accessibility review          | Done       | All controls named; touch targets raised to 44 pt; banners announce politely                   |
 | Native testing and deployment docs       | Done       | `docs/native-testing-and-release.md`                                                           |
-| App Store requirements                   | Listed     | `STORE-READINESS.md`, "ScoreDesk status" section                                               |
+| App Store requirements                   | Listed     | `STORE-READINESS.md`, "RoundSnap status" section                                               |
 
 ## Checks last run (all passing)
 
@@ -61,18 +63,20 @@ import.
 
 ## Blockers needing the owner
 
-1. **GitHub access** for pushing this branch (see above).
+1. Register `roundsnap.app`, form RoundSnap LLC, set up `support@roundsnap.app`, and reserve
+   RoundSnap and `app.roundsnap` in App Store Connect and Play Console.
 2. Credentials for a staging Supabase project, a Gemini API key, RevenueCat keys, and an Expo
    account for device builds. No production deploys, purchases or merges without approval.
-3. Store identity: app id is now `com.scoredesk.app`; legal pages are drafted in `site/` with
-   marked placeholders to fill, review and host; icons and privacy labels remain (see
+3. Store identity: legal pages in `site/` are filled except the mailing address, effective date,
+   support reply time, Supabase and PostHog regions and the Gemini terms link; they need legal
+   review and hosting at roundsnap.app. Icons and privacy labels remain (see
    `STORE-READINESS.md`).
 
 ## Next milestone
 
 Device beta on a staging backend:
 
-1. Push the branch, open a pull request for review (not merged).
+1. Open a pull request for review (not merged).
 2. Staging Supabase: `db push`, deploy the three functions, set secrets, add the RevenueCat webhook.
 3. `eas build --profile development-device` and run the test matrix in
    `docs/native-testing-and-release.md`, especially offline capture and real handwriting.

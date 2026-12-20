@@ -1,4 +1,4 @@
-# ScoreDesk
+# RoundSnap
 
 Golf scorecard reader for club and league organizers, built on an Expo app template. Expo SDK 58 /
 React Native 0.88 / React 19 (React Compiler on). Dev-client, **CNG** project, package manager is

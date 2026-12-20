@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "ScoreDesk",
-    "slug": "scoredesk",
+    "name": "RoundSnap",
+    "slug": "roundsnap",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "scoredesk",
+    "scheme": "roundsnap",
     "userInterfaceStyle": "light",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.scoredesk.app",
+      "bundleIdentifier": "app.roundsnap",
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.scoredesk.app",
+      "package": "app.roundsnap",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -54,7 +54,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "ScoreDesk uses the camera to photograph signed scorecards so it can read the scores.",
+          "cameraPermission": "RoundSnap uses the camera to photograph signed scorecards so it can read the scores.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -62,7 +62,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ScoreDesk opens your photos so you can import pictures of signed scorecards.",
+          "photosPermission": "RoundSnap opens your photos so you can import pictures of signed scorecards.",
           "cameraPermission": false,
           "microphonePermission": false
         }

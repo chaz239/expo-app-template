@@ -1,9 +1,9 @@
-project_id = "scoredesk"
+project_id = "roundsnap"
 
 [auth]
 enable_anonymous_sign_ins = false
-site_url = "scoredesk://"
-additional_redirect_urls = ["scoredesk://", "scoredesk://**"]
+site_url = "roundsnap://"
+additional_redirect_urls = ["roundsnap://", "roundsnap://**"]
 
 [functions.revenuecat-webhook]
 verify_jwt = false

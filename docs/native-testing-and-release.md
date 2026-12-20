@@ -1,6 +1,6 @@
 # Native testing and release
 
-How to take ScoreDesk from this repository to TestFlight and Google Play internal testing, and what
+How to take RoundSnap from this repository to TestFlight and Google Play internal testing, and what
 to test on real hardware. None of these steps were run from the cloud workspace this was written in:
 they need a Mac with Xcode, an Expo account, an Apple Developer account and a Google Play Console
 account. Each step says which.
@@ -12,7 +12,7 @@ step and need the owner's approval.
 
 | What                                  | Where                                                             | Needed for                                              |
 | ------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
-| Register `com.scoredesk.app`          | Apple Developer (Identifiers) and Play Console; set in `app.json` | Every store build. Cannot change after the first upload |
+| Register `app.roundsnap`              | Apple Developer (Identifiers) and Play Console; set in `app.json` | Every store build. Cannot change after the first upload |
 | Expo account and `eas init`           | `eas.json`, `app.json` `extra.eas.projectId`                      | Cloud builds                                            |
 | Apple Developer Program membership    | developer.apple.com                                               | Device builds, TestFlight                               |
 | Google Play Console account           | play.google.com/console                                           | Android testing tracks                                  |

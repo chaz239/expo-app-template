@@ -3,10 +3,10 @@ function usd(amount: number): string {
 }
 
 export const brand = {
-  appName: 'ScoreDesk',
-  wordmark: 'ScoreDesk',
+  appName: 'RoundSnap',
+  wordmark: 'RoundSnap',
   version: '1.0.0',
-  proName: 'ScoreDesk Season',
+  proName: 'RoundSnap Season',
   tagline: 'Signed cards in.\nResults out.',
 
   freeEvents: 1,
@@ -24,9 +24,9 @@ export const brand = {
   },
 
   legal: {
-    privacyUrl: 'https://example.com/privacy',
-    termsUrl: 'https://example.com/terms',
-    supportEmail: 'support@example.com',
+    privacyUrl: 'https://roundsnap.app/privacy.html',
+    termsUrl: 'https://roundsnap.app/terms.html',
+    supportEmail: 'support@roundsnap.app',
     appStoreUrl: '' as string,
   },
 } as const;

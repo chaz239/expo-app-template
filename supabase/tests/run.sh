@@ -2,7 +2,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
-database="${TEST_DATABASE:-scoredesk_test}"
+database="${TEST_DATABASE:-roundsnap_test}"
 psql -v ON_ERROR_STOP=1 -q -c "drop database if exists ${database}" postgres
 psql -v ON_ERROR_STOP=1 -q -c "create database ${database}" postgres
 psql -v ON_ERROR_STOP=1 -q -d "$database" -f "$here/platform-stub.sql"

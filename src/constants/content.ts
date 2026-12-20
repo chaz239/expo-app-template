@@ -287,7 +287,7 @@ export const content = {
     duplicates: (count: number) =>
       `${plural(count, 'photo was', 'photos were')} already in this event, so ${count === 1 ? 'it was' : 'they were'} skipped.`,
     waiting: (count: number) =>
-      `${plural(count, 'photo', 'photos')} waiting for a connection. ScoreDesk keeps trying, even after a restart.`,
+      `${plural(count, 'photo', 'photos')} waiting for a connection. RoundSnap keeps trying, even after a restart.`,
     retry: 'Retry',
     dismiss: 'Dismiss',
     subscriptionRequired: 'Your free event is used. Subscribe to run more events.',
@@ -301,7 +301,7 @@ export const content = {
   capture: {
     aiConsentTitle: 'Card photos are read by Google Gemini',
     aiConsentBody:
-      'To read scores, ScoreDesk sends each card photo, with the hole count, par and your roster names, to Google’s Gemini AI service. Photos stay in your club’s private storage and are deleted when you mark an event exported, unless your club keeps them. You check every score before it counts.',
+      'To read scores, RoundSnap sends each card photo, with the hole count, par and your roster names, to Google’s Gemini AI service. Photos stay in your club’s private storage and are deleted when you mark an event exported, unless your club keeps them. You check every score before it counts.',
     aiConsentAgree: 'Agree and continue',
     aiConsentDecline: 'Not now',
     title: 'Photograph cards',

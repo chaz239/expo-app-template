@@ -1,8 +1,8 @@
 {
-  "name": "scoredesk",
+  "name": "roundsnap",
   "version": "1.0.0",
   "private": true,
-  "description": "ScoreDesk: photograph signed golf scorecards, read hole-by-hole scores with Gemini, confirm them and export results. Built on Expo SDK 58.",
+  "description": "RoundSnap: photograph signed golf scorecards, read hole-by-hole scores with Gemini, confirm them and export results. Built on Expo SDK 58.",
   "license": "MIT",
   "main": "expo-router/entry",
   "scripts": {

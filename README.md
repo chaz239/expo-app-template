@@ -1,13 +1,13 @@
-# ScoreDesk
+# RoundSnap
 
 **Signed cards in. Results out.**
 
-ScoreDesk is an iOS app for golf club staff and league organizers. After a round, the organizer
+RoundSnap is an iOS app for golf club staff and league organizers. After a round, the organizer
 photographs the signed paper scorecards. Gemini vision reads each player's name and hole-by-hole
 strokes, the organizer checks what was read beside the photo of the card, and the confirmed results
 export as CSV files for the club's tournament software and for handicap posting.
 
-"ScoreDesk" is a placeholder name. It has not been checked for trademarks or App Store
+"RoundSnap" is a placeholder name. It has not been checked for trademarks or App Store
 availability; change it in `src/constants/brand.ts`, `app.json` and `supabase/config.toml`.
 
 Built on Expo SDK 58 / React Native 0.88 / React 19 (React Compiler), TypeScript strict, Expo
@@ -80,7 +80,7 @@ demo mode by accident.
 ## Pricing and the paywall
 
 The free tier is one event. Creating a second event opens the RevenueCat paywall
-(`src/features/events/hooks/use-new-event-gate.ts`). The subscription is "ScoreDesk Season"; the
+(`src/features/events/hooks/use-new-event-gate.ts`). The subscription is "RoundSnap Season"; the
 placeholder prices in `src/constants/brand.ts` (249.99 USD a year, 39.99 USD a month, a 7 day
 trial) are only shown when RevenueCat is not configured. Real prices come from your RevenueCat
 offering. The entitlement id defaults to `pro`.
@@ -130,8 +130,8 @@ The camera, photo library, Liquid Glass and RevenueCat need a development build,
    locks finalized events against new or changed cards, adds the server-side event limit and
    removes an owner's clubs when their account is deleted.
 
-3. Turn on Apple and Google under Authentication, Providers, and add `scoredesk://` and
-   `scoredesk://**` under Authentication, URL Configuration, Redirect URLs. The scheme must match
+3. Turn on Apple and Google under Authentication, Providers, and add `roundsnap://` and
+   `roundsnap://**` under Authentication, URL Configuration, Redirect URLs. The scheme must match
    `app.json` and `supabase/config.toml`.
 
 4. Optionally regenerate types: `bunx supabase gen types typescript --linked > src/types/database.ts`.
@@ -195,7 +195,7 @@ eas build -p ios --profile production
 ```
 
 Set the `EXPO_PUBLIC_*` values as EAS environment variables (`scripts/setup-eas-env.sh` copies
-them from `.env`). The app id is `com.scoredesk.app` on both platforms. Register it in App Store Connect and Play
+them from `.env`). The app id is `app.roundsnap` on both platforms. Register it in App Store Connect and Play
 Console before configuring Apple sign-in or in-app purchases; it cannot change after the first upload. Work through [`STORE-READINESS.md`](./STORE-READINESS.md) before submitting.
 
 ## Privacy
@@ -255,4 +255,4 @@ Genius and GHIN.
 
 Built from an Expo app template (Supabase auth, RevenueCat paywall, PostHog, EAS). Licensed under
 the [MIT License](./LICENSE). Golf Genius, BlueGolf, Golf League Tracker and GHIN are trademarks of
-their owners; ScoreDesk is not affiliated with or endorsed by any of them.
+their owners; RoundSnap is not affiliated with or endorsed by any of them.

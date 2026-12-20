@@ -8,7 +8,7 @@ Copy this file into your app, work down it, and record decisions inline. If an i
 (no subscription, no analytics), write "n/a" and why, rather than deleting the row; the next person
 will ask.
 
-## ScoreDesk status (December 2026)
+## RoundSnap status (December 2026)
 
 Done in code:
 
@@ -24,14 +24,18 @@ Done in code:
 
 Blocking submission, owner action needed:
 
-- [x] App id set to `com.scoredesk.app` (iOS and Android). Register it in Apple Developer and
+- [x] App id set to `app.roundsnap` (iOS and Android). Register it in Apple Developer and
       Play Console; it cannot change after the first upload
 - [x] Privacy policy, terms, support page and Google Play account deletion page drafted in
       `site/` (see `site/README.md`)
-- [ ] Fill the `[[...]]` placeholders in `site/`, have the policy and terms reviewed, host the
-      pages, then replace the `example.com` URLs and `support@example.com` in
-      `src/constants/brand.ts`
-- [ ] Replace the template app icon, splash and Android adaptive icon assets with ScoreDesk art
+- [x] Legal URLs in `src/constants/brand.ts` point at `https://roundsnap.app/privacy.html`,
+      `/terms.html` and `support@roundsnap.app`
+- [ ] Register `roundsnap.app`, form RoundSnap LLC, set up the `support@roundsnap.app` inbox,
+      reserve the name RoundSnap in App Store Connect and Play Console
+- [ ] Fill the remaining `[[...]]` placeholders in `site/` (mailing address, effective date,
+      support reply time, Supabase and PostHog regions, Gemini terms link), have the policy and
+      terms reviewed, and host the pages at roundsnap.app (`site/README.md`)
+- [ ] Replace the template app icon, splash and Android adaptive icon assets with RoundSnap art
 - [ ] App Privacy labels: Name and Email (account), Photos (user content: card photos), User ID,
       Purchase History, Product Interaction (if PostHog is on). None used for tracking
 - [ ] Google Play Data safety form with the same answers, and the hosted
@@ -44,7 +48,7 @@ Blocking submission, owner action needed:
 
 Draft review notes:
 
-> ScoreDesk reads photographed golf scorecards for club and league organizers. The organizer
+> RoundSnap reads photographed golf scorecards for club and league organizers. The organizer
 > photographs signed cards, the app reads the hole-by-hole scores with AI, the organizer checks
 > every flagged score, and the results export as CSV for league software and handicap posting.
 >
